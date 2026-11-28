@@ -295,10 +295,12 @@ export async function runV2LocalCommand(
         };
         break;
       case 'record-result':
-        await client.recordResult(
-          request.input as Parameters<V2ExecutionClient['recordResult']>[0],
-        );
-        value = { recorded: true };
+        value = {
+          recorded: true,
+          writingHints: await client.recordResult(
+            request.input as Parameters<V2ExecutionClient['recordResult']>[0],
+          ),
+        };
         break;
       case 'record-not-executed':
         await client.recordNotExecuted(request.input);

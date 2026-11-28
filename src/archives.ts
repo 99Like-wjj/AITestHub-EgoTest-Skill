@@ -4,7 +4,7 @@ import archiveContract from '../contracts/archive-v1.json' with { type: 'json' }
 import { assertNoSecrets, digest, parseJson } from './canonical.js';
 import { evidenceSchema, receiptSchema, resultSchema } from './contracts.js';
 import { invariant } from './errors.js';
-import { withResultEvidence } from './result-evidence-contract.js';
+import current from '../contracts/workbench-v1.json' with { type: 'json' };
 import type { CommandPorts } from './v2-commands.js';
 
 const component = (name: keyof typeof archiveContract.schemas) =>
@@ -14,11 +14,9 @@ const component = (name: keyof typeof archiveContract.schemas) =>
 const archiveInput = component('uiArchiveInputSchema');
 const archivePreview = component('uiArchivePreviewSchema');
 const sourceResult = z.fromJSONSchema(
-  withResultEvidence(
-    archiveContract.schemas.archiveResultSchema,
-    1,
-    'localItemId',
-  ) as Parameters<typeof z.fromJSONSchema>[0],
+  current.schemas['ui-archives.archiveLocalResultSchema'] as Parameters<
+    typeof z.fromJSONSchema
+  >[0],
 );
 const sourceEvidence = component('archiveEvidenceSchema');
 const digitId = z.uuid();

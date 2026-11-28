@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import current from '../contracts/workbench-v1.json' with { type: 'json' };
 import snapshot from '../contracts/ba61508f-642a-49a6-b909-5cd81c4bde0e.json' with { type: 'json' };
 import { invariant } from './errors.js';
 import {
@@ -68,6 +69,14 @@ function branches(raw: unknown, defs: SchemaNode): SchemaNode[] {
 export function platformSchema(name: string): z.ZodType {
   const existing = cache.get(name);
   if (existing) return existing;
+  const currentSchema = (current.schemas as Record<string, unknown>)[name];
+  if (currentSchema) {
+    const compiled = z.fromJSONSchema(
+      currentSchema as Parameters<typeof z.fromJSONSchema>[0],
+    );
+    cache.set(name, compiled);
+    return compiled;
+  }
   const json = (snapshot.schemas as Record<string, unknown>)[name];
   invariant(
     json,

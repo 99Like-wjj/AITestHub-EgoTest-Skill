@@ -252,7 +252,7 @@ export class V2ExecutionClient {
     return this.store.beginAction(input);
   }
   async recordResult(input: LocalResult) {
-    await this.view();
+    const current = await this.view();
     this.ports.result.assertSafe(input);
     if (input.item.originalOutcome === 'notExecuted')
       invariant(
@@ -260,7 +260,15 @@ export class V2ExecutionClient {
         'REASON_REQUIRED',
         'An unexecuted declaration needs its real explicit reason.',
       );
-    return this.store.recordResult(input);
+    await this.store.recordResult(input);
+    const title = input.item.resultSummary?.title.trim();
+    const caseTitle = current.scope.items.find(
+      (item) => item.runItemId === input.item.runItemId,
+    )?.content.title;
+    return title &&
+      (title === caseTitle || title === input.item.actualObservations.trim())
+      ? ['结果标题可补上实际触发动作和观察，便于在报告中定位。']
+      : [];
   }
   async recordNotExecuted(input: {
     runItemId: string;

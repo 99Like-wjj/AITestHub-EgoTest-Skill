@@ -1,15 +1,12 @@
 import { z } from 'zod';
-import snapshot from '../contracts/ae7aca39-90be-4630-9b36-c5abcab63cfe-v2.json' with { type: 'json' };
+import snapshot from '../contracts/workbench-v1.json' with { type: 'json' };
+import provenance from '../contracts/v2-provenance.json' with { type: 'json' };
 import { invariant } from './errors.js';
 import {
   validateResultEvidence,
   type ManifestItem,
   type ResultItem,
 } from './contracts.js';
-import {
-  withResultEvidence,
-  resultEvidenceToolLeaves,
-} from './result-evidence-contract.js';
 
 type Node = Record<string, unknown>;
 const cache = new Map<string, z.ZodType>();
@@ -75,20 +72,7 @@ export function v2Component(name: string): z.ZodType {
     'CONTRACT_NOT_AVAILABLE',
     'Required deployed component is unavailable.',
   );
-  const resultNodes =
-    name === 'ui-delivery.uiResultBatchSchema'
-      ? 2
-      : [
-            'ui-delivery.uiResultDescriptorSchema',
-            'domain.resultItemSchema',
-          ].includes(name)
-        ? 1
-        : 0;
-  compiled = z.fromJSONSchema(
-    withResultEvidence(source, resultNodes) as Parameters<
-      typeof z.fromJSONSchema
-    >[0],
-  );
+  compiled = z.fromJSONSchema(source as Parameters<typeof z.fromJSONSchema>[0]);
   cache.set(name, compiled);
   return compiled;
 }
@@ -121,12 +105,7 @@ export function validateV2Tool(
       'Unknown deployed tool operation.',
     );
     const validators = selected.map((node) =>
-      z.fromJSONSchema(
-        withResultEvidence(
-          node,
-          resultEvidenceToolLeaves(name, opName),
-        ) as Parameters<typeof z.fromJSONSchema>[0],
-      ),
+      z.fromJSONSchema(node as Parameters<typeof z.fromJSONSchema>[0]),
     );
     compiled =
       validators.length === 1
@@ -143,7 +122,7 @@ export function readV2<T>(name: string, value: unknown): T {
       validateResultEvidence(item);
   return structuredClone(value) as T;
 }
-export const v2ContractArtifactId = snapshot.artifactId;
+export const v2ContractArtifactId = provenance.artifactId;
 export interface Descriptor {
   descriptorId: string;
   core: Omit<ResultItem, 'evidenceRefs'>;

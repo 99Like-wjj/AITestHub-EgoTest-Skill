@@ -1,6 +1,6 @@
 {
   "id": "ath-web-execute",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "license": "MIT",
   "runtime": {
     "node": "24.19.0",
@@ -11,7 +11,7 @@
     "diagnostics": "scripts/tool.mjs"
   },
   "hostPrincipal": "verified-current-actor-and-platform-origin",
-  "contractArtifactId": "ae7aca39-90be-4630-9b36-c5abcab63cfe",
+  "contractArtifactId": "sha256:484b78d6c701e32adcc70cb2ac67af06163f50c4bf68e7935b1bd7b9d41fc927",
   "legacyFactSchemaArtifactId": "ba61508f-642a-49a6-b909-5cd81c4bde0e",
   "compatibleSchemaVersions": [
     "ath.execution-scope.v1",
@@ -42,6 +42,7 @@
     "observations-and-evidence-index",
     "assertion-action-step-observations-and-explicit-evidence-gaps",
     "original-evidence-byte-readback",
+    "result-reading-summary-and-frozen-directory",
     "bounded-evidence-batch-planner",
     "descriptor-and-reference-segments",
     "explicit-end-resume-and-cumulative-seal",

@@ -1,9 +1,8 @@
 import { z } from 'zod';
-import archiveContract from '../contracts/archive-v1.json' with { type: 'json' };
+import workbenchContract from '../contracts/workbench-v1.json' with { type: 'json' };
 import { digest, assertNoSecrets } from './canonical.js';
 import { invariant } from './errors.js';
 import { platformSchema } from './platform-schema.js';
-import { withCaseAssertions } from './result-evidence-contract.js';
 
 // Local primitives describe bookkeeping. Platform validation comes from the
 // immutable exported JSON Schema, not a second hand-maintained runtime schema.
@@ -91,6 +90,13 @@ export interface ResultItem {
   runItemId: string;
   localResultId: string;
   originalOutcome: Outcome;
+  resultSummary?:
+    | {
+        title: string;
+        impact?: string | undefined;
+        focusActionOrdinal?: number | undefined;
+      }
+    | undefined;
   actualObservations: string;
   sideEffectCertainty: SideEffectCertainty;
   evidenceRefs: string[];
@@ -159,9 +165,9 @@ export interface Progress {
 // Types are a consumed-field view; JSON Schema is the structural runtime authority.
 // Server refinements/CAS/ACL remain authoritative.
 export const scopeSchema = z.fromJSONSchema(
-  withCaseAssertions(
-    archiveContract.schemas.executionScopeSchema,
-  ) as Parameters<typeof z.fromJSONSchema>[0],
+  workbenchContract.schemas['domain.executionScopeSchema'] as Parameters<
+    typeof z.fromJSONSchema
+  >[0],
 );
 export const evidenceSchema = platformSchema(
   'domain.evidenceManifestItemSchema',
@@ -171,6 +177,17 @@ export function normalizeResultEvidence(item: ResultItem): ResultItem {
     item;
   return {
     ...item,
+    ...(item.resultSummary
+      ? {
+          resultSummary: {
+            ...item.resultSummary,
+            title: item.resultSummary.title.trim(),
+            ...(item.resultSummary.impact !== undefined
+              ? { impact: item.resultSummary.impact.trim() }
+              : {}),
+          },
+        }
+      : {}),
     ...(stepObservations === undefined
       ? {}
       : {
@@ -269,6 +286,14 @@ export function validateResultEvidence(item: ResultItem, fixed?: ScopeItem) {
     ),
     'ACTION_OUTSIDE_RESULT',
     'An observation action ordinal must reference an actual action in the same result.',
+  );
+  const focus = item.resultSummary?.focusActionOrdinal;
+  invariant(
+    focus === undefined ||
+      (focus <= (item.actualActions?.length ?? 0) &&
+        observations.some((entry) => entry.actionOrdinals?.includes(focus))),
+    'FOCUS_ACTION_OUTSIDE_RESULT',
+    'Problem step must reference a recorded actual action with a linked observation.',
   );
   if (fixed) {
     const available = fixed.content.steps?.length ?? 0;

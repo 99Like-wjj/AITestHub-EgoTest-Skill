@@ -63,31 +63,6 @@ function addProperties(
   return copy;
 }
 
-const frozenUiCaseProperties = [
-  'kind',
-  'scenarioId',
-  'title',
-  'testPoint',
-  'preconditions',
-  'steps',
-  'expected',
-  'basisRefs',
-];
-
-export function withCaseAssertions(schema: unknown): unknown {
-  return addProperties(
-    schema,
-    1,
-    (properties) =>
-      typeof properties.kind === 'object' &&
-      properties.kind !== null &&
-      (properties.kind as Node).const === 'UI' &&
-      Object.keys(properties).length === frozenUiCaseProperties.length &&
-      frozenUiCaseProperties.every((field) => field in properties),
-    qualityOverlay.properties.case,
-  );
-}
-
 // Augment only the exact result leaf or its descriptor core. Frozen artifacts
 // remain unchanged, including strict unknown-property rejection everywhere else.
 export function withResultEvidence(
