@@ -6,8 +6,6 @@
 
 [Quick start](#quick-start) · [Hosts and boundaries](#hosts) · [Source checks and maintenance](#maintenance)
 
-<a id="quick-start"></a>
-
 ## Quick start
 
 1. **Verify local prerequisites: ** Check the local AI host, Ego, official MCP, and trusted host ports. Confirm the project, environment, account, and allowed actions.
