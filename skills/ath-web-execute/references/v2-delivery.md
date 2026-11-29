@@ -1,6 +1,8 @@
 # v2数据交付与明确结束
 
-先使用可信host调用 `runV2LocalCommand`，注入已认证principal、官方MCP端口、私有Workspace/FileChannel及privateRoot。request不能指定网络、Key或根目录。当前固定契约ae7aca39，读取时仍须核平台可用能力；0.1.0旧journal用原冻结包恢复，不复制、清空、改标识迁移到v2。
+计划刷新后，普通领取使用最新已明确选择的计划修订。原运行通过原领取标识和原冻结范围继续。执行事实使用冻结项的用例正文、批准和本轮需求资料。`requirementBasis` 在资料版本不一致时明确关联本轮资料、用例编写来源和冻结场景版本。不要拿当前用例正文或需求快照替换历史范围。
+
+先使用可信host调用 `runV2LocalCommand`，注入已认证principal、官方MCP端口、私有Workspace/FileChannel及privateRoot。request不能指定网络、Key或根目录。按运行时清单中的契约摘要核对平台可用能力；0.1.0旧journal用原冻结包恢复，不复制、清空、改标识迁移到v2。
 
 `claim-prepare`先落原身份和请求，`claim-dispatch`领取固定scope；丢ACK用`claim-recover`只查原operation/key。`freeze`仅固定已取得scope，不表示执行或业务通过。v2本地路径为私有根下`v2/runs/<runId>`，检测到同身份旧路径就停止。按需`read-case`，当前AI决定现场路径并通过Ego真实观察；每次`begin-action`先记意图，`action-status`保留实际attempted事实，`observe`/`index-evidence`/`record-result`保存原判断。不得用notExecuted隐藏未知或已观察动作。
 

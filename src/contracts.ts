@@ -48,8 +48,20 @@ export interface AssertionResult {
 export interface ScopeItem {
   runItemId: string;
   caseId: string;
+  caseRevisionId?: string | undefined;
   approvalSnapshotId: string;
   requirementVersionId: string;
+  requirementBasis?:
+    | {
+        requirementId: string;
+        effectiveVersionId: string;
+        effectiveVersionNo: number;
+        authoredVersionId: string;
+        authoredVersionNo: number;
+        scenarioVersionId: string | null;
+      }
+    | undefined;
+  directory?: { requirementId: string } | undefined;
   setId: string;
   scenarioId: string;
   ordinal: number;
@@ -392,16 +404,24 @@ export function scope(value: unknown): ExecutionScope {
     'DUPLICATE_SCOPE_ITEM',
     'Scope item IDs and ordinals must be unique.',
   );
-  for (const x of raw.items)
+  for (const item of raw.items) {
+    const basis = item.requirementBasis;
+    const consistentBasis = basis
+      ? basis.effectiveVersionId === item.requirementVersionId &&
+        basis.scenarioVersionId === item.scenario.requirementVersionId &&
+        (!item.directory ||
+          item.directory.requirementId === basis.requirementId)
+      : item.scenario.requirementVersionId === item.requirementVersionId;
     invariant(
-      x.scenario.kind === 'UI' &&
-        x.content.kind === 'UI' &&
-        x.content.scenarioId === x.scenarioId &&
-        x.scenario.setId === x.setId &&
-        x.scenario.requirementVersionId === x.requirementVersionId,
+      item.scenario.kind === 'UI' &&
+        item.content.kind === 'UI' &&
+        item.content.scenarioId === item.scenarioId &&
+        item.scenario.setId === item.setId &&
+        consistentBasis,
       'SCOPE_CONTEXT_MISMATCH',
       'Fixed item context is inconsistent.',
     );
+  }
   invariant(
     raw.items.every((item) =>
       unique(item.content.assertions?.map((entry) => entry.id)),

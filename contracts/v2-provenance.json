@@ -1,13 +1,13 @@
 {
-  "artifactId": "sha256:484b78d6c701e32adcc70cb2ac67af06163f50c4bf68e7935b1bd7b9d41fc927",
+  "artifactId": "sha256:7820a138e2444d50af7ce39950725dc732df256cf75fdd2518b8f0ccc6f58161",
   "protocolVersion": "2026-07-28",
   "sourceHashes": {
-    "packages/contracts/src/domain.ts": "5478711710bbd0682eb9b32889849c0ce2bcf88d349fb2c85245508a7c8103ec",
+    "packages/contracts/src/domain.ts": "79e610deed1b940969272f84c832e47deca5b3951300f677dc8b4f6788d77f9a",
     "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847",
     "packages/contracts/src/ui-delivery.ts": "f4c5f4973caecf30980ed7bac8f62831fbfc1511f7a51a0126f9b405bde200e4",
     "packages/contracts/src/ui-archives.ts": "d37ec41915f00ad771a16585d1bd950489bb04bdcaa2c460132be7ade635b173"
   },
-  "catalogSha256": "c9fa616a610f27c12046b1757d978f449391f1133109b58334c85fe837702d55",
+  "catalogSha256": "0b91def56f0b378bc20021db3e165ef4d0fa8e6ebed40b9033168eb7f30dde77",
   "operations": {
     "ath_results": [
       "prepare-ui-batch",
@@ -28,7 +28,7 @@
   },
   "derivative": {
     "path": "workbench-v1.json",
-    "sha256": "484b78d6c701e32adcc70cb2ac67af06163f50c4bf68e7935b1bd7b9d41fc927"
+    "sha256": "7820a138e2444d50af7ce39950725dc732df256cf75fdd2518b8f0ccc6f58161"
   },
   "structuralOnly": true,
   "serverBusinessAuthority": true

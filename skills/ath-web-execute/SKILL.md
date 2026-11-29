@@ -16,7 +16,7 @@ description: "通过用户本地 AI 与 Ego 执行 AITestHub 已批准 UI 计划
 执行前读 [v2固定范围与交付](references/v2-delivery.md) 和 [本地固定执行命令](references/local-workflow.md)，可信宿主入口为 `runV2LocalCommand`。涉及中断再读 [恢复契约](references/recovery-contract.md)。接入真实宿主前读 [Ego与安全条件](references/ego-safety.md)。v1账本保留原文件，按对应原包核对。
 
 1. 核对用户授权的项目、环境、账号及允许副作用，确认共同host和实际Ego版本指南。采用当次指南的停止/接管规则；本项目自测的特殊空间重建授权不扩成默认用户授权。
-2. 用 `ath_ui_executions` 领取已批准计划修订，或已准备UI直接复测的固定group。先持久化原 `localExecutionId`，再领范围；计划用planRevisionId、复测用groupId。保存原scope及摘要；缺口如实说明，不自动换版、扩范围或执行API。
+2. 用 `ath_ui_executions` 领取已批准计划修订，或已准备UI直接复测的固定group。先持久化原 `localExecutionId`，再领范围；计划用planRevisionId、复测用groupId。保存原 scope 和摘要。计划材料、用例编写依据与场景版本分别读取回执，改用当前计划须先确认范围。缺口如实说明，接口回归由平台执行。
 3. 按冻结范围验证业务目标。根据现场选择入口、工具、操作顺序和取证时机。参考步骤可用作导航线索，可选择等价路径或合并观察。在 [结果与证据标准](references/result-quality.md) 查判定标准、结果文案模板和分步取证经验。
 4. 对可能写入SUT的动作，先落在途意图再实际执行；动作已发但响应未知，先只读核对真实状态。工具不会重放该动作。用户接管/权限丢失/提示要求停止时停止相关执行，保留已发生事实。
 5. 保存真实操作、观察、可核查的结论和原始证据。按实际关系关联业务断言、冻结步骤或现场操作，并明确未确认项。选择适合现场的证据类型和取证数量。按批次准备低频进度，进度与结果独立。额外发现走平台独立问题能力。
