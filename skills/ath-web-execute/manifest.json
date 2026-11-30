@@ -1,6 +1,6 @@
 {
   "id": "ath-web-execute",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "license": "MIT",
   "runtime": {
     "node": "24.19.0",
@@ -11,8 +11,7 @@
     "diagnostics": "scripts/tool.mjs"
   },
   "hostPrincipal": "verified-current-actor-and-platform-origin",
-  "contractArtifactId": "sha256:7820a138e2444d50af7ce39950725dc732df256cf75fdd2518b8f0ccc6f58161",
-  "legacyFactSchemaArtifactId": "ba61508f-642a-49a6-b909-5cd81c4bde0e",
+  "contractArtifactId": "sha256:3aa86b5f801154c52716f602337928af6eea74166ab9f5f91b969c87c85c9bfb",
   "compatibleSchemaVersions": [
     "ath.execution-scope.v1",
     "ath.result-batch.v2",

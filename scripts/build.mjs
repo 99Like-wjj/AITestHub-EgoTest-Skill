@@ -34,17 +34,6 @@ await writeFile(
     '\nexport interface CommandPorts { tool:ToolPort; result:ResultPort; workspace:WorkspacePort; files:FileChannelPort; privateRoot:string; principal:{actorId:string;platformOrigin:string}; }\n/** v2 default trusted-host entry. Old journals must use their preserved original package. */\nexport declare function runV2LocalCommand(ports:CommandPorts,request:unknown):Promise<unknown>;\nexport declare function runUiArchiveCommand(ports:CommandPorts,request:unknown):Promise<unknown>;\nexport declare function exportUiArchive(input:unknown):string;\n',
 );
 await mkdir(resolve(skill, 'contracts'), { recursive: true });
-await copyFile(
-  resolve(root, 'contracts/manifest.json'),
-  resolve(skill, 'contracts/provenance.json'),
-);
-const provenance = JSON.parse(
-  await readFile(resolve(root, 'contracts/manifest.json'), 'utf8'),
-);
-await copyFile(
-  resolve(root, 'contracts', provenance.derivative.path),
-  resolve(skill, 'contracts', provenance.derivative.path),
-);
 const v2Provenance = JSON.parse(
   await readFile(resolve(root, 'contracts/v2-provenance.json'), 'utf8'),
 );
@@ -56,18 +45,6 @@ await copyFile(
   resolve(root, 'contracts', v2Provenance.derivative.path),
   resolve(skill, 'contracts', v2Provenance.derivative.path),
 );
-await copyFile(
-  resolve(root, 'contracts/archive-v1.json'),
-  resolve(skill, 'contracts/archive-v1.json'),
-);
-await copyFile(
-  resolve(root, 'contracts/step-evidence-v1.json'),
-  resolve(skill, 'contracts/step-evidence-v1.json'),
-);
-await copyFile(
-  resolve(root, 'contracts/result-quality-v1.json'),
-  resolve(skill, 'contracts/result-quality-v1.json'),
-);
 await copyFile(resolve(root, 'LICENSE'), resolve(skill, 'LICENSE'));
 await mkdir(resolve(skill, 'third-party/zod'), { recursive: true });
 await copyFile(
@@ -76,7 +53,7 @@ await copyFile(
 );
 await writeFile(
   resolve(skill, 'third-party/NOTICE.md'),
-  'The self-contained Node ESM bundles include Zod 4.6.7 (MIT), copyright Colin McDonnell. Its full license is in zod/LICENSE. esbuild 0.28.2 and TypeScript 6.0.3 are build tools and are not runtime dependencies. Platform JSON Schemas are derived from AITestHub MIT sources; contracts/provenance.json records their source hashes.\n',
+  'The self-contained Node ESM bundles include Zod 4.6.7 (MIT), copyright Colin McDonnell. Its full license is in zod/LICENSE. esbuild 0.28.2 and TypeScript 6.0.3 are build tools and are not runtime dependencies. Platform JSON Schemas are derived from AITestHub MIT sources; contracts/v2-provenance.json records their source hashes.\n',
 );
 async function files(path) {
   const result = [];
@@ -96,8 +73,6 @@ const allowed = new Set([
   'agents/openai.yaml',
   'manifest.json',
   'integrity.json',
-  'contracts/provenance.json',
-  `contracts/${provenance.derivative.path}`,
   'references/local-workflow.md',
   'references/recovery-contract.md',
   'references/ego-safety.md',
@@ -113,9 +88,6 @@ allowed.add(`contracts/${v2Provenance.derivative.path}`);
 allowed.add('references/v2-delivery.md');
 allowed.add('references/independent-archives.md');
 allowed.add('references/result-quality.md');
-allowed.add('contracts/archive-v1.json');
-allowed.add('contracts/step-evidence-v1.json');
-allowed.add('contracts/result-quality-v1.json');
 for (const file of (await files(skill)).sort()) {
   const name = relative(skill, file).replaceAll('\\', '/');
   if (!allowed.has(name)) throw new Error(`Unexpected package entry: ${name}`);

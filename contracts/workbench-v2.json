@@ -1,0 +1,4020 @@
+{
+  "schemas": {
+    "domain.executionScopeSchema": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "ath.execution-scope.v1"
+        },
+        "resultPolicy": {
+          "type": "string",
+          "const": "prerequisite-defect.v1"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": [
+            "plan",
+            "retestPreparation",
+            "debug"
+          ]
+        },
+        "sourceRevisionId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "projectId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "kind": {
+          "type": "string",
+          "const": "UI"
+        },
+        "environmentId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "environmentRevisionId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "productBuild": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "maxItems": 10000,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "runItemId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "caseId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "caseRevisionId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "disabledNodeIds": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "approvalSnapshotId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "requirementVersionId": {
+                "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+              },
+              "setId": {
+                "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+              },
+              "scenarioId": {
+                "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+              },
+              "scenario": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "UI",
+                          "API"
+                        ]
+                      },
+                      "requirementVersionId": {
+                        "$ref": "#/$defs/runId_118b3f027283"
+                      },
+                      "setId": {
+                        "$ref": "#/$defs/runId_118b3f027283"
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "objective": {
+                        "type": "string",
+                        "maxLength": 100000
+                      },
+                      "sharedPreconditions": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 10000
+                        }
+                      },
+                      "basisRefs": {
+                        "$ref": "#/$defs/basisRefs_759d2a9cc75c"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "requirementVersionId",
+                      "setId",
+                      "title",
+                      "objective",
+                      "sharedPreconditions",
+                      "basisRefs"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "requirementBasis": {
+                "type": "object",
+                "properties": {
+                  "requirementId": {
+                    "$ref": "#/$defs/runId_118b3f027283"
+                  },
+                  "effectiveVersionId": {
+                    "$ref": "#/$defs/runId_118b3f027283"
+                  },
+                  "authoredVersionId": {
+                    "$ref": "#/$defs/runId_118b3f027283"
+                  },
+                  "authoredVersionNo": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "effectiveVersionNo": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "scenarioVersionId": {
+                    "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                  }
+                },
+                "required": [
+                  "requirementId",
+                  "effectiveVersionId",
+                  "authoredVersionId",
+                  "authoredVersionNo",
+                  "effectiveVersionNo",
+                  "scenarioVersionId"
+                ],
+                "additionalProperties": false
+              },
+              "directory": {
+                "type": "object",
+                "properties": {
+                  "requirementId": {
+                    "$ref": "#/$defs/runId_118b3f027283"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "versionNo": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "module": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/runId_118b3f027283"
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requirementId",
+                  "title",
+                  "versionNo"
+                ],
+                "additionalProperties": false
+              },
+              "content": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "UI"
+                  },
+                  "scenarioId": {
+                    "$ref": "#/$defs/runId_118b3f027283"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "testPoint": {
+                    "type": "string",
+                    "maxLength": 100000
+                  },
+                  "preconditions": {
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 10000
+                    }
+                  },
+                  "steps": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "action": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 10000
+                        },
+                        "expected": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 10000
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "assertions": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "expected": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 10000
+                        },
+                        "evidenceHint": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "expected"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "expected": {
+                    "type": "string",
+                    "maxLength": 100000
+                  },
+                  "basisRefs": {
+                    "$ref": "#/$defs/basisRefs_759d2a9cc75c"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "scenarioId",
+                  "title",
+                  "testPoint",
+                  "preconditions",
+                  "expected",
+                  "basisRefs"
+                ],
+                "additionalProperties": false
+              },
+              "ordinal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "issueIds": {
+                "$ref": "#/$defs/issueIds_e0fcbd981713"
+              },
+              "dataRow": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "preparationSources": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/items_ee823fa0c412"
+                }
+              }
+            },
+            "required": [
+              "runItemId",
+              "caseId",
+              "approvalSnapshotId",
+              "requirementVersionId",
+              "setId",
+              "scenarioId",
+              "scenario",
+              "content",
+              "ordinal",
+              "issueIds"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "snapshotDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "missingRequirements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "objectId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "retestContext": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "sourceRunIds": {
+              "maxItems": 1000,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              }
+            }
+          },
+          "required": [
+            "label",
+            "sourceRunIds"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "runId",
+        "sourceType",
+        "sourceRevisionId",
+        "projectId",
+        "kind",
+        "environmentId",
+        "environmentRevisionId",
+        "productBuild",
+        "items",
+        "snapshotDigest",
+        "missingRequirements"
+      ],
+      "additionalProperties": false
+    },
+    "domain.resultItemSchema": {
+      "$ref": "#/$defs/domain_resultItemSchema_8729f57a4dd4"
+    },
+    "domain.evidenceManifestItemSchema": {
+      "$ref": "#/$defs/domain_evidenceManifestItemSchema_93f386700f08"
+    },
+    "domain.resultSubmissionReceiptSchema": {
+      "type": "object",
+      "properties": {
+        "submissionId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "semanticDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "resultsAccepted": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "missingFileIds": {
+          "$ref": "#/$defs/issueIds_e0fcbd981713"
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": [
+            "notSubmitted",
+            "receiving",
+            "incomplete",
+            "complete"
+          ]
+        },
+        "reportId": {
+          "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+        },
+        "reportUrl": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "perItemResults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "objectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "accepted",
+                  "conflict",
+                  "rejected",
+                  "skipped"
+                ]
+              },
+              "revisionId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "code": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            },
+            "required": [
+              "objectId",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "submissionId",
+        "semanticDigest",
+        "resultsAccepted",
+        "missingFileIds",
+        "deliveryStatus",
+        "reportId",
+        "reportUrl",
+        "perItemResults"
+      ],
+      "additionalProperties": false
+    },
+    "domain.uiProgressInputSchema": {
+      "$ref": "#/$defs/domain_uiProgressInputSchema_c0845e7e7f7e"
+    },
+    "ui-archives.archiveLocalResultSchema": {
+      "type": "object",
+      "properties": {
+        "localResultId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "originalOutcome": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "blocked",
+            "inconclusive",
+            "notExecuted"
+          ]
+        },
+        "resultSummary": {
+          "$ref": "#/$defs/resultSummary_ab0ee42dfd03"
+        },
+        "actualObservations": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "actualActions": {
+          "maxItems": 1000,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 10000
+          }
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "basis": {
+          "$ref": "#/$defs/basisRefs_759d2a9cc75c"
+        },
+        "sideEffectCertainty": {
+          "type": "string",
+          "enum": [
+            "known",
+            "unknown",
+            "notApplicable"
+          ]
+        },
+        "evidenceRefs": {
+          "maxItems": 1000,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "stepObservations": {
+          "$ref": "#/$defs/stepObservations_37b7f8a8b060"
+        },
+        "observations": {
+          "$ref": "#/$defs/observations_8ef1a858151b"
+        },
+        "assertionResults": {
+          "$ref": "#/$defs/assertionResults_880e0af361bf"
+        },
+        "evidenceGaps": {
+          "$ref": "#/$defs/evidenceGaps_04d05f416e23"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        },
+        "localItemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "localResultId",
+        "originalOutcome",
+        "actualObservations",
+        "sideEffectCertainty",
+        "evidenceRefs",
+        "localItemId"
+      ],
+      "additionalProperties": false
+    },
+    "ui-archives.archiveLocalEvidenceSchema": {
+      "type": "object",
+      "properties": {
+        "localEvidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "type": {
+          "$ref": "#/$defs/type_388b0cee4c86"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "captureCompleteness": {
+          "type": "string",
+          "enum": [
+            "full",
+            "viewport",
+            "partial",
+            "summary",
+            "interrupted",
+            "missing"
+          ]
+        },
+        "capturedAt": {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        },
+        "source": {
+          "default": "original",
+          "type": "string",
+          "enum": [
+            "original",
+            "derived",
+            "manualAddition"
+          ]
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "localEvidenceId",
+        "type",
+        "sha256",
+        "bytes",
+        "captureCompleteness",
+        "filename"
+      ],
+      "additionalProperties": false
+    },
+    "ui-archives.uiArchiveInputSchema": {
+      "$ref": "#/$defs/ui-archives_uiArchiveInputSchema_d27f80279760"
+    },
+    "ui-archives.uiArchivePreviewSchema": {
+      "type": "object",
+      "properties": {
+        "previewDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "environment": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/runId_118b3f027283"
+            },
+            "revisionId": {
+              "$ref": "#/$defs/runId_118b3f027283"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "revisionId",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "localItemId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "scenario": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "requirementId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "requirementVersionId": {
+                "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+              },
+              "caseReference": {
+                "$ref": "#/$defs/caseReference_be0b30d7e1fb"
+              },
+              "originalOutcome": {
+                "type": "string",
+                "enum": [
+                  "passed",
+                  "failed",
+                  "blocked",
+                  "inconclusive",
+                  "notExecuted"
+                ]
+              },
+              "requirementTitle": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "matched": {
+                "type": "boolean"
+              },
+              "matchReason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "localItemId",
+              "title",
+              "scenario",
+              "requirementId",
+              "requirementVersionId",
+              "originalOutcome",
+              "requirementTitle",
+              "matched",
+              "matchReason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "previewDigest",
+        "environment",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "ui-archives.uiArchiveReceiptSchema": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "type": "string",
+              "const": "ath.ui-archive-scope.v1"
+            },
+            "kind": {
+              "type": "string",
+              "const": "UI"
+            },
+            "sourceType": {
+              "type": "string",
+              "const": "uiArchive"
+            },
+            "sourceRevisionId": {
+              "$ref": "#/$defs/runId_118b3f027283"
+            },
+            "runId": {
+              "$ref": "#/$defs/runId_118b3f027283"
+            },
+            "projectId": {
+              "$ref": "#/$defs/runId_118b3f027283"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "localExecutionId": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            "environmentId": {
+              "$ref": "#/$defs/runId_118b3f027283"
+            },
+            "environmentRevisionId": {
+              "$ref": "#/$defs/runId_118b3f027283"
+            },
+            "startedAt": {
+              "$ref": "#/$defs/startedAt_c6b5eba08743"
+            },
+            "endedAt": {
+              "$ref": "#/$defs/startedAt_c6b5eba08743"
+            },
+            "productBuild": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "snapshotDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "items": {
+              "minItems": 1,
+              "maxItems": 10000,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "runItemId": {
+                    "$ref": "#/$defs/runId_118b3f027283"
+                  },
+                  "localItemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "requirementId": {
+                    "$ref": "#/$defs/runId_118b3f027283"
+                  },
+                  "requirementVersionId": {
+                    "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                  },
+                  "caseId": {
+                    "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                  },
+                  "caseRevisionId": {
+                    "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                  },
+                  "approvalSnapshotId": {
+                    "type": "null"
+                  },
+                  "scenario": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "content": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "UI"
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "ordinal": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "declaredOutcome": {
+                    "type": "string",
+                    "enum": [
+                      "passed",
+                      "failed",
+                      "blocked",
+                      "inconclusive",
+                      "notExecuted"
+                    ]
+                  },
+                  "issueIds": {
+                    "type": "array",
+                    "prefixItems": [],
+                    "items": false,
+                    "maxItems": 0
+                  }
+                },
+                "required": [
+                  "runItemId",
+                  "localItemId",
+                  "requirementId",
+                  "requirementVersionId",
+                  "caseId",
+                  "caseRevisionId",
+                  "approvalSnapshotId",
+                  "scenario",
+                  "content",
+                  "ordinal",
+                  "declaredOutcome",
+                  "issueIds"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "kind",
+            "sourceType",
+            "sourceRevisionId",
+            "runId",
+            "projectId",
+            "title",
+            "localExecutionId",
+            "environmentId",
+            "environmentRevisionId",
+            "startedAt",
+            "endedAt",
+            "productBuild",
+            "snapshotDigest",
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "runId",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "ui-delivery.uiResultBatchSchema": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "ath.result-batch.v2"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "batchId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "snapshotDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "items": {
+          "$ref": "#/$defs/items_f50002277f42"
+        },
+        "evidenceManifest": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/items_f7049231ba3b"
+          }
+        },
+        "explicitNotExecutedItems": {
+          "$ref": "#/$defs/explicitNotExecutedItems_398f34e3260e"
+        },
+        "descriptors": {
+          "$ref": "#/$defs/descriptors_ce84e882a5bb"
+        },
+        "evidenceSegments": {
+          "default": [],
+          "maxItems": 10000,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "descriptorId": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 128
+              },
+              "segmentIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "startIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "evidenceRefs": {
+                "$ref": "#/$defs/evidenceRefs_cf3f69857a4e"
+              }
+            },
+            "required": [
+              "descriptorId",
+              "segmentIndex",
+              "startIndex",
+              "evidenceRefs"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "runId",
+        "batchId",
+        "snapshotDigest",
+        "items",
+        "evidenceManifest",
+        "explicitNotExecutedItems"
+      ],
+      "additionalProperties": false
+    },
+    "ui-delivery.uiBatchReceiptSchema": {
+      "type": "object",
+      "properties": {
+        "batchId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "runId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "snapshotDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "semanticDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "resultsAccepted": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ledgerVersion": {
+          "type": "string",
+          "maxLength": 19,
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "ledgerDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": [
+            "notSubmitted",
+            "receiving",
+            "incomplete",
+            "complete"
+          ]
+        },
+        "missingFilesScope": {
+          "type": "string",
+          "const": "batch"
+        },
+        "missingFileIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          }
+        },
+        "reportId": {
+          "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+        },
+        "perItemResults": {
+          "maxItems": 40000,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "objectId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "result",
+                  "notExecuted",
+                  "descriptor",
+                  "segment"
+                ]
+              },
+              "runItemId": {
+                "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "accepted",
+                  "skipped",
+                  "conflict",
+                  "rejected",
+                  "pendingAssembly"
+                ]
+              },
+              "resultId": {
+                "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+              },
+              "revisionId": {
+                "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+              },
+              "descriptorId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "code": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "objectId",
+              "kind",
+              "runItemId",
+              "status",
+              "resultId",
+              "revisionId",
+              "descriptorId",
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "executionStateChanged": {
+          "type": "boolean",
+          "const": false
+        }
+      },
+      "required": [
+        "batchId",
+        "runId",
+        "snapshotDigest",
+        "semanticDigest",
+        "resultsAccepted",
+        "ledgerVersion",
+        "ledgerDigest",
+        "deliveryStatus",
+        "missingFilesScope",
+        "missingFileIds",
+        "reportId",
+        "perItemResults",
+        "executionStateChanged"
+      ],
+      "additionalProperties": false
+    },
+    "ui-delivery.uiBatchPreparationSchema": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "batchId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "snapshotDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "semanticDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "nativeV2",
+            "legacyDeliveryOnly",
+            "legacyResumed"
+          ]
+        },
+        "rowVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "headRowVersion": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ledgerVersion": {
+          "type": "string",
+          "maxLength": 19,
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "ledgerDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "involvedEvidence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "uniqueFiles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "declaredBytes": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "sourceJsonIncluded": {
+          "type": "boolean"
+        },
+        "executionStateChanged": {
+          "type": "boolean",
+          "const": false
+        },
+        "persisted": {
+          "type": "boolean",
+          "const": false
+        }
+      },
+      "required": [
+        "runId",
+        "batchId",
+        "snapshotDigest",
+        "semanticDigest",
+        "mode",
+        "rowVersion",
+        "headRowVersion",
+        "ledgerVersion",
+        "ledgerDigest",
+        "involvedEvidence",
+        "uniqueFiles",
+        "declaredBytes",
+        "sourceJsonIncluded",
+        "executionStateChanged",
+        "persisted"
+      ],
+      "additionalProperties": false
+    },
+    "ui-delivery.uiExecutionFactReceiptSchema": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "snapshotDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "nativeV2",
+            "legacyDeliveryOnly",
+            "legacyResumed"
+          ]
+        },
+        "rowVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "headRowVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "$ref": "#/$defs/state_9576a6144025"
+        },
+        "fact": {
+          "$ref": "#/$defs/fact_f13a65c3bc15"
+        },
+        "localExecutionStartedRemotely": {
+          "type": "boolean",
+          "const": false
+        }
+      },
+      "required": [
+        "runId",
+        "snapshotDigest",
+        "mode",
+        "rowVersion",
+        "headRowVersion",
+        "state",
+        "fact",
+        "localExecutionStartedRemotely"
+      ],
+      "additionalProperties": false
+    },
+    "ui-delivery.uiDeliverySealReceiptSchema": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "snapshotDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "seal": {
+          "$ref": "#/$defs/seal_9ea2b5842d61"
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": [
+            "notSubmitted",
+            "receiving",
+            "incomplete",
+            "complete"
+          ]
+        },
+        "missingFileCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reportId": {
+          "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+        },
+        "executionStateChanged": {
+          "type": "boolean",
+          "const": false
+        }
+      },
+      "required": [
+        "runId",
+        "snapshotDigest",
+        "seal",
+        "deliveryStatus",
+        "missingFileCount",
+        "reportId",
+        "executionStateChanged"
+      ],
+      "additionalProperties": false
+    },
+    "ui-delivery.uiDeliveryStatusSchema": {
+      "type": "object",
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "const": "ath.ui-delivery.v2"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "reportId": {
+          "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+        },
+        "progressSequence": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "completedItems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "progressClosedAt": {
+          "$ref": "#/$defs/endedAt_39f4914d0d8a"
+        },
+        "lastProgressAt": {
+          "$ref": "#/$defs/endedAt_39f4914d0d8a"
+        },
+        "projectId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "snapshotDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "nativeV2",
+                "legacyDeliveryOnly",
+                "legacyResumed"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rowVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "headRowVersion": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "executionState": {
+          "$ref": "#/$defs/state_9576a6144025"
+        },
+        "executionProvenance": {
+          "type": "string",
+          "enum": [
+            "local-ai",
+            "protocol-synthetic",
+            "unknown"
+          ]
+        },
+        "endedAt": {
+          "$ref": "#/$defs/endedAt_39f4914d0d8a"
+        },
+        "ledgerVersion": {
+          "type": "string",
+          "maxLength": 19,
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "ledgerDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "batchCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "totalItems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reportedItems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "notReportedItems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "pendingDescriptors": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "missingFileCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lastFact": {
+          "$ref": "#/$defs/lastFact_42473d37135a"
+        },
+        "lastEndFact": {
+          "$ref": "#/$defs/lastFact_42473d37135a"
+        },
+        "lastResumeFact": {
+          "$ref": "#/$defs/lastFact_42473d37135a"
+        },
+        "latestSeal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/seal_9ea2b5842d61"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": [
+            "notSubmitted",
+            "receiving",
+            "incomplete",
+            "complete"
+          ]
+        },
+        "page": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "items"
+                },
+                "items": {
+                  "maxItems": 200,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "runItemId": {
+                        "$ref": "#/$defs/runId_118b3f027283"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "reported",
+                          "notReported",
+                          "pendingAssembly"
+                        ]
+                      },
+                      "resultId": {
+                        "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                      },
+                      "originalRevisionId": {
+                        "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                      },
+                      "currentRevisionId": {
+                        "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                      },
+                      "originalOutcome": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "passed",
+                              "failed",
+                              "blocked",
+                              "inconclusive",
+                              "notExecuted"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "runItemId",
+                      "status",
+                      "resultId",
+                      "originalRevisionId",
+                      "currentRevisionId",
+                      "originalOutcome"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "hasMore": {
+                  "type": "boolean"
+                },
+                "nextCursor": {
+                  "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                }
+              },
+              "required": [
+                "kind",
+                "items",
+                "hasMore",
+                "nextCursor"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "files"
+                },
+                "items": {
+                  "maxItems": 200,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "fileId": {
+                        "$ref": "#/$defs/runId_118b3f027283"
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "evidence",
+                          "sourceJson",
+                          "both"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "pending",
+                          "uploading",
+                          "verified",
+                          "failed",
+                          "unavailable"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "fileId",
+                      "source",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "hasMore": {
+                  "type": "boolean"
+                },
+                "nextCursor": {
+                  "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                }
+              },
+              "required": [
+                "kind",
+                "items",
+                "hasMore",
+                "nextCursor"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "batches"
+                },
+                "items": {
+                  "maxItems": 200,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/runId_118b3f027283"
+                      },
+                      "batchId": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 128
+                      },
+                      "semanticDigest": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "ledgerVersion": {
+                        "type": "string",
+                        "maxLength": 19,
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "receivedAt": {
+                        "$ref": "#/$defs/startedAt_c6b5eba08743"
+                      },
+                      "sourceFileId": {
+                        "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "batchId",
+                      "semanticDigest",
+                      "ledgerVersion",
+                      "receivedAt",
+                      "sourceFileId"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "hasMore": {
+                  "type": "boolean"
+                },
+                "nextCursor": {
+                  "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                }
+              },
+              "required": [
+                "kind",
+                "items",
+                "hasMore",
+                "nextCursor"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "descriptors"
+                },
+                "items": {
+                  "maxItems": 200,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/runId_118b3f027283"
+                      },
+                      "descriptorId": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 128
+                      },
+                      "runItemId": {
+                        "$ref": "#/$defs/runId_118b3f027283"
+                      },
+                      "localResultId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "expectedRefCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "receivedRefCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "segmentCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "receivedSegmentCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "semanticDigest": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "fullRefsDigest": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "itemDigest": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "pending",
+                          "assembled",
+                          "superseded"
+                        ]
+                      },
+                      "supersedesDescriptorId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 8,
+                            "maxLength": 128
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "supersededByDescriptorId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 8,
+                            "maxLength": 128
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "descriptorId",
+                      "runItemId",
+                      "localResultId",
+                      "expectedRefCount",
+                      "receivedRefCount",
+                      "segmentCount",
+                      "receivedSegmentCount",
+                      "semanticDigest",
+                      "fullRefsDigest",
+                      "itemDigest",
+                      "state",
+                      "supersedesDescriptorId",
+                      "supersededByDescriptorId"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "hasMore": {
+                  "type": "boolean"
+                },
+                "nextCursor": {
+                  "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                }
+              },
+              "required": [
+                "kind",
+                "items",
+                "hasMore",
+                "nextCursor"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "facts"
+                },
+                "items": {
+                  "maxItems": 200,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/fact_f13a65c3bc15"
+                  }
+                },
+                "hasMore": {
+                  "type": "boolean"
+                },
+                "nextCursor": {
+                  "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+                }
+              },
+              "required": [
+                "kind",
+                "items",
+                "hasMore",
+                "nextCursor"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "protocolVersion",
+        "runId",
+        "reportId",
+        "progressSequence",
+        "completedItems",
+        "progressClosedAt",
+        "lastProgressAt",
+        "projectId",
+        "snapshotDigest",
+        "mode",
+        "rowVersion",
+        "headRowVersion",
+        "executionState",
+        "executionProvenance",
+        "endedAt",
+        "ledgerVersion",
+        "ledgerDigest",
+        "batchCount",
+        "totalItems",
+        "reportedItems",
+        "notReportedItems",
+        "pendingDescriptors",
+        "missingFileCount",
+        "lastFact",
+        "lastEndFact",
+        "lastResumeFact",
+        "latestSeal",
+        "deliveryStatus",
+        "page"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tools": {
+    "ath_results": {
+      "get": {
+        "$ref": "#/$defs/get_7ce88d268a0a"
+      },
+      "prepare-ui-batch": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "prepare-ui-batch"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "input": {
+            "$ref": "#/$defs/input_ee01bbc3ad5a"
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "receive-ui-batch": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "receive-ui-batch"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "input": {
+            "$ref": "#/$defs/input_ee01bbc3ad5a"
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "receive-ui-batch-file": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "receive-ui-batch-file"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "fileId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "fileId"
+        ],
+        "additionalProperties": false
+      },
+      "ui-batch-receipt": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "ui-batch-receipt"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "batchId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "batchId"
+        ],
+        "additionalProperties": false
+      },
+      "ui-delivery-status": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "ui-delivery-status"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "runId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "query": {
+            "default": {
+              "pageKind": "items",
+              "limit": 50
+            },
+            "type": "object",
+            "properties": {
+              "pageKind": {
+                "default": "items",
+                "type": "string",
+                "enum": [
+                  "items",
+                  "files",
+                  "batches",
+                  "descriptors",
+                  "facts"
+                ]
+              },
+              "afterId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "limit": {
+                "default": 50,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "runId"
+        ],
+        "additionalProperties": false
+      },
+      "seal-ui-delivery": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "seal-ui-delivery"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "commandId": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 128
+              },
+              "runId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "snapshotDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "expectedLedgerVersion": {
+                "type": "string",
+                "maxLength": 19,
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              "expectedLedgerDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "endFactId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              }
+            },
+            "required": [
+              "commandId",
+              "runId",
+              "snapshotDigest",
+              "expectedLedgerVersion",
+              "expectedLedgerDigest",
+              "endFactId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "input"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ath_ui_executions": {
+      "claim": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "claim"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "sourceType": {
+                "type": "string",
+                "enum": [
+                  "plan",
+                  "retestPreparation"
+                ]
+              },
+              "sourceRevisionId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "localExecutionId": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 128
+              },
+              "executionProvenance": {
+                "default": "unknown",
+                "type": "string",
+                "enum": [
+                  "local-ai",
+                  "protocol-synthetic",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "sourceType",
+              "sourceRevisionId",
+              "localExecutionId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "progress": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "progress"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "input": {
+            "$ref": "#/$defs/domain_uiProgressInputSchema_c0845e7e7f7e"
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "declare-end": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "declare-end"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "commandId": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 128
+              },
+              "runId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "snapshotDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "rowVersion": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "resumeFactId": {
+                "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+              },
+              "endKind": {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "terminated",
+                  "interrupted"
+                ]
+              },
+              "endedAt": {
+                "$ref": "#/$defs/startedAt_c6b5eba08743"
+              },
+              "reason": {
+                "default": "",
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "commandId",
+              "runId",
+              "snapshotDigest",
+              "rowVersion",
+              "resumeFactId",
+              "endKind",
+              "endedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "declare-resume": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "declare-resume"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "commandId": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 128
+              },
+              "runId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "snapshotDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "rowVersion": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "endFactId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "resumedAt": {
+                "$ref": "#/$defs/startedAt_c6b5eba08743"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "commandId",
+              "runId",
+              "snapshotDigest",
+              "rowVersion",
+              "endFactId",
+              "resumedAt",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "input"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ath_operation_status": {
+      "get": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "get"
+              },
+              "commandId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              }
+            },
+            "required": [
+              "op",
+              "commandId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "get"
+              },
+              "operation": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9.-]{0,127}$"
+              },
+              "key": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "op",
+              "operation",
+              "key"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "ath_problems": {
+      "get": {
+        "$ref": "#/$defs/get_7ce88d268a0a"
+      }
+    },
+    "ath_file_transfers": {
+      "receipt": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "receipt"
+          },
+          "fileId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          }
+        },
+        "required": [
+          "op",
+          "fileId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ath_ui_archives": {
+      "preview": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "preview"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "input": {
+            "$ref": "#/$defs/ui-archives_uiArchiveInputSchema_d27f80279760"
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "commit": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "commit"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "commandId": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 128
+              },
+              "input": {
+                "$ref": "#/$defs/ui-archives_uiArchiveInputSchema_d27f80279760"
+              },
+              "previewDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "commandId",
+              "input",
+              "previewDigest"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "receipt": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "receipt"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "commandId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "commandId"
+        ],
+        "additionalProperties": false
+      },
+      "submit-results": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "submit-results"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "schemaVersion": {
+                "type": "string",
+                "const": "ath.ui-archive-results.v1"
+              },
+              "runId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "submissionId": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 128
+              },
+              "snapshotDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "endedAt": {
+                "$ref": "#/$defs/startedAt_c6b5eba08743"
+              },
+              "items": {
+                "minItems": 1,
+                "maxItems": 10000,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "runItemId": {
+                      "$ref": "#/$defs/runId_118b3f027283"
+                    },
+                    "localResultId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "originalOutcome": {
+                      "type": "string",
+                      "enum": [
+                        "passed",
+                        "failed",
+                        "blocked",
+                        "inconclusive",
+                        "notExecuted"
+                      ]
+                    },
+                    "resultSummary": {
+                      "$ref": "#/$defs/resultSummary_ab0ee42dfd03"
+                    },
+                    "actualObservations": {
+                      "type": "string",
+                      "maxLength": 100000
+                    },
+                    "actualActions": {
+                      "maxItems": 1000,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 10000
+                      }
+                    },
+                    "reason": {
+                      "type": "string",
+                      "maxLength": 10000
+                    },
+                    "basis": {
+                      "$ref": "#/$defs/basisRefs_759d2a9cc75c"
+                    },
+                    "sideEffectCertainty": {
+                      "type": "string",
+                      "enum": [
+                        "known",
+                        "unknown",
+                        "notApplicable"
+                      ]
+                    },
+                    "evidenceRefs": {
+                      "maxItems": 1000,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    },
+                    "stepObservations": {
+                      "$ref": "#/$defs/stepObservations_37b7f8a8b060"
+                    },
+                    "observations": {
+                      "$ref": "#/$defs/observations_8ef1a858151b"
+                    },
+                    "assertionResults": {
+                      "$ref": "#/$defs/assertionResults_880e0af361bf"
+                    },
+                    "evidenceGaps": {
+                      "$ref": "#/$defs/evidenceGaps_04d05f416e23"
+                    },
+                    "startedAt": {
+                      "$ref": "#/$defs/startedAt_c6b5eba08743"
+                    },
+                    "endedAt": {
+                      "$ref": "#/$defs/startedAt_c6b5eba08743"
+                    }
+                  },
+                  "required": [
+                    "runItemId",
+                    "localResultId",
+                    "originalOutcome",
+                    "actualObservations",
+                    "sideEffectCertainty",
+                    "evidenceRefs"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "evidenceManifest": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/domain_evidenceManifestItemSchema_93f386700f08"
+                }
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "runId",
+              "submissionId",
+              "snapshotDigest",
+              "endedAt",
+              "items",
+              "evidenceManifest"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      "result-receipt": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "result-receipt"
+          },
+          "projectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "runId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "submissionId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "op",
+          "projectId",
+          "runId",
+          "submissionId"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "runId_118b3f027283": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "requirementVersionId_7d14e60ef9b4": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "basisRefs_759d2a9cc75c": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "material",
+              "knowledge",
+              "rule",
+              "explicitStatement"
+            ]
+          },
+          "objectId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "revisionId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "locator": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "readability": {
+            "type": "string",
+            "enum": [
+              "readable",
+              "unreadable",
+              "notChecked",
+              "partial"
+            ]
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "sourceName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "sourceVersionNo": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "kind",
+          "description",
+          "readability"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "issueIds_e0fcbd981713": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/runId_118b3f027283"
+      }
+    },
+    "items_ee823fa0c412": {
+      "type": "object",
+      "properties": {
+        "caseId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "revisionId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        }
+      },
+      "required": [
+        "caseId",
+        "revisionId"
+      ],
+      "additionalProperties": false
+    },
+    "resultSummary_ab0ee42dfd03": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "impact": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "focusActionOrdinal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "evidenceRefs_cf3f69857a4e": {
+      "minItems": 1,
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "blockages_eaf2c243d8be": {
+      "minItems": 1,
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "assertionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "requiredDependency": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "unreachableAction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "recoveryCondition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "sources": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "sameResult"
+                    },
+                    "assertionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "evidenceRefs": {
+                      "$ref": "#/$defs/evidenceRefs_cf3f69857a4e"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "assertionId",
+                    "evidenceRefs"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "resultRevision"
+                    },
+                    "resultId": {
+                      "$ref": "#/$defs/runId_118b3f027283"
+                    },
+                    "revisionId": {
+                      "$ref": "#/$defs/runId_118b3f027283"
+                    },
+                    "assertionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "evidenceRefs": {
+                      "$ref": "#/$defs/evidenceRefs_cf3f69857a4e"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "resultId",
+                    "revisionId",
+                    "evidenceRefs"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "finding"
+                    },
+                    "problemId": {
+                      "$ref": "#/$defs/runId_118b3f027283"
+                    },
+                    "evidenceRefs": {
+                      "$ref": "#/$defs/evidenceRefs_cf3f69857a4e"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "problemId",
+                    "evidenceRefs"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "requiredDependency",
+          "unreachableAction",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "stepObservations_37b7f8a8b060": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "actual": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "failed",
+              "blocked",
+              "inconclusive",
+              "notExecuted"
+            ]
+          },
+          "evidenceRefs": {
+            "default": [],
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "required": [
+          "ordinal",
+          "actual"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observations_8ef1a858151b": {
+      "maxItems": 1000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "actual": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "assertionIds": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "stepOrdinals": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "actionOrdinals": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "evidenceRefs": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "required": [
+          "actual"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "assertionResults_880e0af361bf": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "assertionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "failed",
+              "blocked",
+              "inconclusive",
+              "notExecuted"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          }
+        },
+        "required": [
+          "assertionId",
+          "outcome"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "evidenceGaps_04d05f416e23": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "assertionIds": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "notCaptured",
+              "pendingUpload",
+              "uploadFailed"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "label",
+          "state",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "startedAt_c6b5eba08743": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "domain_resultItemSchema_8729f57a4dd4": {
+      "type": "object",
+      "properties": {
+        "runItemId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "localResultId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "originalOutcome": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "blocked",
+            "inconclusive",
+            "notExecuted"
+          ]
+        },
+        "resultSummary": {
+          "$ref": "#/$defs/resultSummary_ab0ee42dfd03"
+        },
+        "blockages": {
+          "$ref": "#/$defs/blockages_eaf2c243d8be"
+        },
+        "actualObservations": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "actualActions": {
+          "maxItems": 1000,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 10000
+          }
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "basis": {
+          "$ref": "#/$defs/basisRefs_759d2a9cc75c"
+        },
+        "sideEffectCertainty": {
+          "type": "string",
+          "enum": [
+            "known",
+            "unknown",
+            "notApplicable"
+          ]
+        },
+        "evidenceRefs": {
+          "maxItems": 1000,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "stepObservations": {
+          "$ref": "#/$defs/stepObservations_37b7f8a8b060"
+        },
+        "observations": {
+          "$ref": "#/$defs/observations_8ef1a858151b"
+        },
+        "assertionResults": {
+          "$ref": "#/$defs/assertionResults_880e0af361bf"
+        },
+        "evidenceGaps": {
+          "$ref": "#/$defs/evidenceGaps_04d05f416e23"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        }
+      },
+      "required": [
+        "runItemId",
+        "localResultId",
+        "originalOutcome",
+        "actualObservations",
+        "sideEffectCertainty",
+        "evidenceRefs"
+      ],
+      "additionalProperties": false
+    },
+    "type_388b0cee4c86": {
+      "type": "string",
+      "enum": [
+        "screenshot",
+        "requestResponse",
+        "conversation",
+        "log",
+        "attachment",
+        "other"
+      ]
+    },
+    "domain_evidenceManifestItemSchema_93f386700f08": {
+      "type": "object",
+      "properties": {
+        "localEvidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "fileId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "type": {
+          "$ref": "#/$defs/type_388b0cee4c86"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "captureCompleteness": {
+          "type": "string",
+          "enum": [
+            "full",
+            "viewport",
+            "partial",
+            "summary",
+            "interrupted",
+            "missing"
+          ]
+        },
+        "capturedAt": {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        },
+        "source": {
+          "default": "original",
+          "type": "string",
+          "enum": [
+            "original",
+            "derived",
+            "manualAddition"
+          ]
+        }
+      },
+      "required": [
+        "localEvidenceId",
+        "fileId",
+        "type",
+        "sha256",
+        "bytes",
+        "captureCompleteness"
+      ],
+      "additionalProperties": false
+    },
+    "domain_uiProgressInputSchema_c0845e7e7f7e": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "completedItems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "observedAt": {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        }
+      },
+      "required": [
+        "runId",
+        "sequence",
+        "completedItems",
+        "summary",
+        "observedAt"
+      ],
+      "additionalProperties": false
+    },
+    "caseReference_be0b30d7e1fb": {
+      "default": null,
+      "anyOf": [
+        {
+          "$ref": "#/$defs/items_ee823fa0c412"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ui-archives_uiArchiveInputSchema_d27f80279760": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "ath.ui-archive.v1"
+        },
+        "localExecutionId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "environmentId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "productBuild": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "startedAt": {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        },
+        "executionProvenance": {
+          "default": "unknown",
+          "type": "string",
+          "enum": [
+            "local-ai",
+            "protocol-synthetic",
+            "unknown"
+          ]
+        },
+        "items": {
+          "minItems": 1,
+          "maxItems": 10000,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "localItemId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "scenario": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "requirementId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "requirementVersionId": {
+                "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+              },
+              "caseReference": {
+                "$ref": "#/$defs/caseReference_be0b30d7e1fb"
+              },
+              "originalOutcome": {
+                "type": "string",
+                "enum": [
+                  "passed",
+                  "failed",
+                  "blocked",
+                  "inconclusive",
+                  "notExecuted"
+                ]
+              }
+            },
+            "required": [
+              "localItemId",
+              "title",
+              "scenario",
+              "requirementId",
+              "requirementVersionId",
+              "originalOutcome"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "localExecutionId",
+        "title",
+        "environmentId",
+        "productBuild",
+        "startedAt",
+        "endedAt",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "items_f50002277f42": {
+      "maxItems": 10000,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/domain_resultItemSchema_8729f57a4dd4"
+      }
+    },
+    "items_f7049231ba3b": {
+      "type": "object",
+      "properties": {
+        "localEvidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "fileId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "type": {
+          "$ref": "#/$defs/type_388b0cee4c86"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "string",
+          "maxLength": 9,
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "captureCompleteness": {
+          "type": "string",
+          "enum": [
+            "full",
+            "viewport",
+            "partial",
+            "summary",
+            "interrupted",
+            "missing"
+          ]
+        },
+        "capturedAt": {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        },
+        "source": {
+          "default": "original",
+          "type": "string",
+          "enum": [
+            "original",
+            "derived",
+            "manualAddition"
+          ]
+        }
+      },
+      "required": [
+        "localEvidenceId",
+        "fileId",
+        "type",
+        "sha256",
+        "bytes",
+        "captureCompleteness"
+      ],
+      "additionalProperties": false
+    },
+    "explicitNotExecutedItems_398f34e3260e": {
+      "maxItems": 10000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "runItemId": {
+            "$ref": "#/$defs/runId_118b3f027283"
+          },
+          "localResultId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "endedAt": {
+            "$ref": "#/$defs/startedAt_c6b5eba08743"
+          }
+        },
+        "required": [
+          "runItemId",
+          "localResultId",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "descriptors_ce84e882a5bb": {
+      "default": [],
+      "maxItems": 10000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "descriptorId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "core": {
+            "type": "object",
+            "properties": {
+              "runItemId": {
+                "$ref": "#/$defs/runId_118b3f027283"
+              },
+              "localResultId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "originalOutcome": {
+                "type": "string",
+                "enum": [
+                  "passed",
+                  "failed",
+                  "blocked",
+                  "inconclusive",
+                  "notExecuted"
+                ]
+              },
+              "resultSummary": {
+                "$ref": "#/$defs/resultSummary_ab0ee42dfd03"
+              },
+              "blockages": {
+                "$ref": "#/$defs/blockages_eaf2c243d8be"
+              },
+              "actualObservations": {
+                "type": "string",
+                "maxLength": 100000
+              },
+              "actualActions": {
+                "maxItems": 1000,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 10000
+                }
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 10000
+              },
+              "basis": {
+                "$ref": "#/$defs/basisRefs_759d2a9cc75c"
+              },
+              "sideEffectCertainty": {
+                "type": "string",
+                "enum": [
+                  "known",
+                  "unknown",
+                  "notApplicable"
+                ]
+              },
+              "stepObservations": {
+                "$ref": "#/$defs/stepObservations_37b7f8a8b060"
+              },
+              "observations": {
+                "$ref": "#/$defs/observations_8ef1a858151b"
+              },
+              "assertionResults": {
+                "$ref": "#/$defs/assertionResults_880e0af361bf"
+              },
+              "evidenceGaps": {
+                "$ref": "#/$defs/evidenceGaps_04d05f416e23"
+              },
+              "startedAt": {
+                "$ref": "#/$defs/startedAt_c6b5eba08743"
+              },
+              "endedAt": {
+                "$ref": "#/$defs/startedAt_c6b5eba08743"
+              }
+            },
+            "required": [
+              "runItemId",
+              "localResultId",
+              "originalOutcome",
+              "actualObservations",
+              "sideEffectCertainty"
+            ],
+            "additionalProperties": false
+          },
+          "expectedRefCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "segmentCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "fullRefsDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "itemDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "supersedes": {
+            "type": "object",
+            "properties": {
+              "descriptorId": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 128
+              },
+              "semanticDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "rowVersion": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "descriptorId",
+              "semanticDigest",
+              "rowVersion",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "descriptorId",
+          "core",
+          "expectedRefCount",
+          "segmentCount",
+          "fullRefsDigest",
+          "itemDigest"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "state_9576a6144025": {
+      "type": "string",
+      "enum": [
+        "prepared",
+        "queued",
+        "running",
+        "stopping",
+        "completed",
+        "terminated",
+        "interrupted",
+        "recoveryRequired"
+      ]
+    },
+    "endedAt_39f4914d0d8a": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fact_f13a65c3bc15": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "sequence": {
+          "type": "string",
+          "maxLength": 19,
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "end",
+            "resume"
+          ]
+        },
+        "commandId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previousFactId": {
+          "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+        },
+        "endFactId": {
+          "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+        },
+        "resumeFactId": {
+          "$ref": "#/$defs/requirementVersionId_7d14e60ef9b4"
+        },
+        "endKind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "normal",
+                "terminated",
+                "interrupted",
+                "legacy"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endedAt": {
+          "$ref": "#/$defs/endedAt_39f4914d0d8a"
+        },
+        "resumedAt": {
+          "$ref": "#/$defs/endedAt_39f4914d0d8a"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "local-ai",
+            "protocol-synthetic",
+            "unknown",
+            "legacy-v1"
+          ]
+        },
+        "legacyState": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/state_9576a6144025"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receivedAt": {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        }
+      },
+      "required": [
+        "id",
+        "runId",
+        "sequence",
+        "kind",
+        "commandId",
+        "previousFactId",
+        "endFactId",
+        "resumeFactId",
+        "endKind",
+        "endedAt",
+        "resumedAt",
+        "reason",
+        "provenance",
+        "legacyState",
+        "receivedAt"
+      ],
+      "additionalProperties": false
+    },
+    "seal_9ea2b5842d61": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "commandId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "ledgerVersion": {
+          "type": "string",
+          "maxLength": 19,
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "ledgerDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "coverageDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "coverageCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endFactId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/startedAt_c6b5eba08743"
+        }
+      },
+      "required": [
+        "id",
+        "runId",
+        "commandId",
+        "ledgerVersion",
+        "ledgerDigest",
+        "coverageDigest",
+        "coverageCount",
+        "endFactId",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "lastFact_42473d37135a": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/fact_f13a65c3bc15"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "get_7ce88d268a0a": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "get"
+        },
+        "projectId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "id": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        }
+      },
+      "required": [
+        "op",
+        "projectId",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "input_ee01bbc3ad5a": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "ath.result-batch.v2"
+        },
+        "runId": {
+          "$ref": "#/$defs/runId_118b3f027283"
+        },
+        "batchId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "snapshotDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "items": {
+          "$ref": "#/$defs/items_f50002277f42"
+        },
+        "evidenceManifest": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/items_f7049231ba3b"
+          }
+        },
+        "explicitNotExecutedItems": {
+          "$ref": "#/$defs/explicitNotExecutedItems_398f34e3260e"
+        },
+        "descriptors": {
+          "$ref": "#/$defs/descriptors_ce84e882a5bb"
+        },
+        "evidenceSegments": {
+          "default": [],
+          "maxItems": 10000,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "descriptorId": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 128
+              },
+              "segmentIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "startIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "evidenceRefs": {
+                "minItems": 1,
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            },
+            "required": [
+              "descriptorId",
+              "segmentIndex",
+              "startIndex",
+              "evidenceRefs"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "runId",
+        "batchId",
+        "snapshotDigest",
+        "items",
+        "evidenceManifest",
+        "explicitNotExecutedItems"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

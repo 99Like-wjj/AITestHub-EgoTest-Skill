@@ -27,7 +27,20 @@ const command = z.discriminatedUnion('command', [
     identity: identitySchema,
     scope: z.unknown(),
   }),
-  z.strictObject({ command: z.literal('summary'), runId: id }),
+  z
+    .strictObject({
+      command: z.literal('summary'),
+      runId: id,
+      view: z.literal('remaining').optional(),
+      afterRunItemId: id.optional(),
+      limit: z.number().int().min(1).max(100).optional(),
+    })
+    .refine(
+      (input) =>
+        input.view !== undefined ||
+        (input.afterRunItemId === undefined && input.limit === undefined),
+      'Pagination is for the remaining view.',
+    ),
   z.strictObject({ command: z.literal('read-case'), runId: id, runItemId: id }),
   z.strictObject({
     command: z.literal('action-status'),
@@ -239,7 +252,9 @@ export async function runV2LocalCommand(
     let value: unknown;
     switch (request.command) {
       case 'summary':
-        value = await client.summary();
+        value = request.view
+          ? await client.remaining(request.afterRunItemId, request.limit)
+          : await client.summary();
         break;
       case 'read-case': {
         const item = view.scope.items.find(

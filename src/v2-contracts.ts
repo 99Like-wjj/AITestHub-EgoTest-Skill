@@ -1,120 +1,13 @@
-import { z } from 'zod';
-import snapshot from '../contracts/workbench-v1.json' with { type: 'json' };
 import provenance from '../contracts/v2-provenance.json' with { type: 'json' };
-import { invariant } from './errors.js';
+import { platformSchema, validateToolInput } from './platform-schema.js';
 import {
   validateResultEvidence,
   type ManifestItem,
   type ResultItem,
 } from './contracts.js';
 
-type Node = Record<string, unknown>;
-const cache = new Map<string, z.ZodType>();
-function leaves(raw: unknown, defs: Node): Node[] {
-  invariant(
-    raw !== null && typeof raw === 'object' && !Array.isArray(raw),
-    'UNSUPPORTED_CONTRACT',
-    'Expected a concrete contract object.',
-  );
-  const node = raw as Node;
-  if (typeof node.$ref === 'string') {
-    invariant(
-      node.$ref.startsWith('#/$defs/') &&
-        Object.keys(node).every((k) =>
-          ['$ref', 'title', 'description'].includes(k),
-        ),
-      'UNSUPPORTED_CONTRACT',
-      'Only local references are supported.',
-    );
-    const key = node.$ref.slice(8).replaceAll('~1', '/').replaceAll('~0', '~');
-    invariant(
-      !key.includes('/') && defs[key],
-      'UNSUPPORTED_CONTRACT',
-      'Unresolved contract definition.',
-    );
-    return leaves(defs[key], defs);
-  }
-  const union = node.anyOf ?? node.oneOf;
-  if (union !== undefined) {
-    invariant(
-      Array.isArray(union) &&
-        Object.keys(node).every((k) =>
-          [
-            '$schema',
-            'type',
-            'anyOf',
-            'oneOf',
-            '$defs',
-            'title',
-            'description',
-          ].includes(k),
-        ),
-      'UNSUPPORTED_CONTRACT',
-      'Unknown union wrapper is not weakened.',
-    );
-    return union.flatMap((x) => leaves(x, defs));
-  }
-  invariant(
-    node.type === 'object' &&
-      node.additionalProperties === false &&
-      node.properties,
-    'UNSUPPORTED_CONTRACT',
-    'Expected a strict tool input leaf.',
-  );
-  return [{ ...node, $defs: defs }];
-}
-export function v2Component(name: string): z.ZodType {
-  let compiled = cache.get(name);
-  if (compiled) return compiled;
-  const source = (snapshot.schemas as Record<string, unknown>)[name];
-  invariant(
-    source,
-    'CONTRACT_NOT_AVAILABLE',
-    'Required deployed component is unavailable.',
-  );
-  compiled = z.fromJSONSchema(source as Parameters<typeof z.fromJSONSchema>[0]);
-  cache.set(name, compiled);
-  return compiled;
-}
-export function validateV2Tool(
-  name: string,
-  value: Record<string, unknown>,
-): void {
-  const source = (snapshot.tools as Record<string, Node>)[name];
-  invariant(
-    source && typeof value.op === 'string',
-    'INVALID_TOOL_INPUT',
-    'Tool and explicit op must exist in the deployed contract.',
-  );
-  const opName = value.op;
-  const key = `${name}/${opName}`;
-  let compiled = cache.get(key);
-  if (!compiled) {
-    const selected = leaves(source, (source.$defs ?? {}) as Node).filter(
-      (node) => {
-        const op = (node.properties as Node).op as Node | undefined;
-        return (
-          op?.const === value.op ||
-          (Array.isArray(op?.enum) && op.enum.includes(value.op))
-        );
-      },
-    );
-    invariant(
-      selected.length > 0,
-      'INVALID_TOOL_OP',
-      'Unknown deployed tool operation.',
-    );
-    const validators = selected.map((node) =>
-      z.fromJSONSchema(node as Parameters<typeof z.fromJSONSchema>[0]),
-    );
-    compiled =
-      validators.length === 1
-        ? validators[0]!
-        : z.union(validators as [z.ZodType, z.ZodType, ...z.ZodType[]]);
-    cache.set(key, compiled);
-  }
-  compiled.parse(value); // Validation only: do not submit a stripped/transformed parse result.
-}
+export const v2Component = platformSchema;
+export const validateV2Tool = validateToolInput;
 export function readV2<T>(name: string, value: unknown): T {
   v2Component(`ui-delivery.${name}`).parse(value);
   if (name === 'uiResultBatchSchema')

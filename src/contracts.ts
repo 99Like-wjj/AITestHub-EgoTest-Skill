@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import workbenchContract from '../contracts/workbench-v1.json' with { type: 'json' };
+import type { UI_BLOCKAGE_POLICY, UiBlockage } from './ui-blockage-rules.js';
 import { digest, assertNoSecrets } from './canonical.js';
 import { invariant } from './errors.js';
 import { platformSchema } from './platform-schema.js';
@@ -85,6 +85,7 @@ export interface ScopeItem {
 }
 export interface ExecutionScope {
   schemaVersion: 'ath.execution-scope.v1';
+  resultPolicy?: typeof UI_BLOCKAGE_POLICY | undefined;
   runId: string;
   projectId: string;
   kind: 'UI';
@@ -102,6 +103,7 @@ export interface ResultItem {
   runItemId: string;
   localResultId: string;
   originalOutcome: Outcome;
+  blockages?: UiBlockage[] | undefined;
   resultSummary?:
     | {
         title: string;
@@ -139,17 +141,6 @@ export interface ManifestItem {
   source: 'original' | 'derived' | 'manualAddition';
   capturedAt?: string | undefined;
 }
-export interface Submission {
-  schemaVersion: 'ath.result-submission.v1';
-  runId: string;
-  submissionId: string;
-  snapshotDigest: string;
-  completion: 'partial' | 'complete';
-  endedAt: string;
-  items: ResultItem[];
-  evidenceManifest: ManifestItem[];
-  notExecutedItemIds: string[];
-}
 export interface Receipt {
   submissionId: string;
   semanticDigest: string;
@@ -176,11 +167,7 @@ export interface Progress {
 
 // Types are a consumed-field view; JSON Schema is the structural runtime authority.
 // Server refinements/CAS/ACL remain authoritative.
-export const scopeSchema = z.fromJSONSchema(
-  workbenchContract.schemas['domain.executionScopeSchema'] as Parameters<
-    typeof z.fromJSONSchema
-  >[0],
-);
+export const scopeSchema = platformSchema('domain.executionScopeSchema');
 export const evidenceSchema = platformSchema(
   'domain.evidenceManifestItemSchema',
 ) as z.ZodType<ManifestItem>;
@@ -352,37 +339,6 @@ export const receiptSchema = platformSchema(
 export const progressSchema = platformSchema(
   'domain.uiProgressInputSchema',
 ) as z.ZodType<Progress>;
-export const submissionSchema = (
-  platformSchema('domain.resultSubmissionSchema') as z.ZodType<Submission>
-)
-  .transform((submission) => ({
-    ...submission,
-    items: submission.items.map(normalizeResultEvidence),
-  }))
-  .superRefine((x, ctx) => {
-    // Exported JSON Schema cannot represent the server's cross-field refinements.
-    for (const item of x.items) validateResultEvidence(item);
-    const ids = [...x.items.map((y) => y.runItemId), ...x.notExecutedItemIds];
-    if (
-      new Set(ids).size !== ids.length ||
-      new Set(x.items.map((y) => y.localResultId)).size !== x.items.length
-    )
-      ctx.addIssue({
-        code: 'custom',
-        message: 'Duplicate/overlapping result identity.',
-      });
-    const refs = new Set(x.evidenceManifest.map((y) => y.localEvidenceId));
-    if (
-      refs.size !== x.evidenceManifest.length ||
-      x.items.some((y) => y.evidenceRefs.some((r) => !refs.has(r)))
-    )
-      ctx.addIssue({
-        code: 'custom',
-        message:
-          'Evidence references must be unique and present in this submission manifest.',
-      });
-  });
-
 export function scope(value: unknown): ExecutionScope {
   assertNoSecrets(value);
   scopeSchema.parse(value);

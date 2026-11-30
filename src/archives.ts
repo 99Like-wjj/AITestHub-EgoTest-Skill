@@ -1,24 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import archiveContract from '../contracts/archive-v1.json' with { type: 'json' };
 import { assertNoSecrets, digest, parseJson } from './canonical.js';
 import { evidenceSchema, receiptSchema, resultSchema } from './contracts.js';
 import { invariant } from './errors.js';
-import current from '../contracts/workbench-v1.json' with { type: 'json' };
+import { platformSchema, validateToolInput } from './platform-schema.js';
 import type { CommandPorts } from './v2-commands.js';
 
-const component = (name: keyof typeof archiveContract.schemas) =>
-  z.fromJSONSchema(
-    archiveContract.schemas[name] as Parameters<typeof z.fromJSONSchema>[0],
-  );
-const archiveInput = component('uiArchiveInputSchema');
-const archivePreview = component('uiArchivePreviewSchema');
-const sourceResult = z.fromJSONSchema(
-  current.schemas['ui-archives.archiveLocalResultSchema'] as Parameters<
-    typeof z.fromJSONSchema
-  >[0],
-);
-const sourceEvidence = component('archiveEvidenceSchema');
+const archiveInput = platformSchema('ui-archives.uiArchiveInputSchema');
+const archivePreview = platformSchema('ui-archives.uiArchivePreviewSchema');
+const sourceResult = platformSchema('ui-archives.archiveLocalResultSchema');
+const sourceEvidence = platformSchema('ui-archives.archiveLocalEvidenceSchema');
 const digitId = z.uuid();
 const textId = z.string().min(1).max(200);
 const resultProtocol = 'ath.ui-archive-results.v1';
@@ -132,6 +123,7 @@ export async function runUiArchiveCommand(ports: CommandPorts, raw: unknown) {
   const key = 'archives/v1/' + digest([projectId, localId]) + '.json';
   const call = async (name: string, args: Record<string, unknown>) => {
     ports.result.assertSafe(args);
+    validateToolInput(name, { ...args, projectId });
     return ports.result.read(
       await ports.tool.callTool(name, { ...args, projectId }),
     );
@@ -140,7 +132,9 @@ export async function runUiArchiveCommand(ports: CommandPorts, raw: unknown) {
     raw: unknown,
     state: z.infer<typeof workspaceRecord>,
   ) => {
-    const response = component('uiArchiveReceiptSchema').parse(raw);
+    const response = platformSchema('ui-archives.uiArchiveReceiptSchema').parse(
+      raw,
+    );
     const receipt = receiptShape.parse(response);
     const declared = sourceShape.parse(state.source).items;
     const known = new Map(

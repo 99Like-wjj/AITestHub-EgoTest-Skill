@@ -1,3 +1,4 @@
+import { compactContracts } from './compact-contracts.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -22,9 +23,10 @@ const sdk = await readFile(
 );
 const catalog = JSON.parse(sdk);
 assert.equal(catalog.schemaVersion, 'ath.local-sdk-contract.v1');
-const [domain, delivery] = await Promise.all([
+const [domain, delivery, archives] = await Promise.all([
   fromPlatform('domain'),
   fromPlatform('ui-delivery'),
+  fromPlatform('ui-archives'),
 ]);
 const options = {
   target: 'draft-2020-12',
@@ -45,9 +47,13 @@ const components = {
   }),
   'domain.resultItemSchema': domain.resultItemSchema,
   'domain.evidenceManifestItemSchema': domain.evidenceManifestItemSchema,
-  'ui-archives.archiveLocalResultSchema': domain.resultItemSchema
-    .omit({ runItemId: true, localResultId: true })
-    .extend({ localItemId: domain.localIdSchema }),
+  'domain.resultSubmissionReceiptSchema': domain.resultSubmissionReceiptSchema,
+  'domain.uiProgressInputSchema': domain.uiProgressInputSchema,
+  'ui-archives.archiveLocalResultSchema': archives.archiveLocalResultSchema,
+  'ui-archives.archiveLocalEvidenceSchema': archives.archiveLocalEvidenceSchema,
+  'ui-archives.uiArchiveInputSchema': archives.uiArchiveInputSchema,
+  'ui-archives.uiArchivePreviewSchema': archives.uiArchivePreviewSchema,
+  'ui-archives.uiArchiveReceiptSchema': archives.uiArchiveReceiptSchema,
 };
 for (const name of [
   'uiResultBatchSchema',
@@ -64,6 +70,7 @@ function branches(schema) {
 }
 const operations = {
   ath_results: [
+    'get',
     'prepare-ui-batch',
     'receive-ui-batch',
     'receive-ui-batch-file',
@@ -71,8 +78,17 @@ const operations = {
     'ui-delivery-status',
     'seal-ui-delivery',
   ],
-  ath_ui_executions: ['progress', 'declare-end', 'declare-resume'],
+  ath_ui_executions: ['claim', 'progress', 'declare-end', 'declare-resume'],
   ath_operation_status: ['get'],
+  ath_problems: ['get'],
+  ath_file_transfers: ['receipt'],
+  ath_ui_archives: [
+    'preview',
+    'commit',
+    'receipt',
+    'submit-results',
+    'result-receipt',
+  ],
 };
 const tools = Object.fromEntries(
   Object.entries(operations).map(([name, ops]) => {
@@ -85,14 +101,18 @@ const tools = Object.fromEntries(
     const matches = (leaf, op) =>
       leaf.properties?.op?.const === op ||
       leaf.properties?.op?.enum?.includes(op);
-    for (const op of ops)
-      assert(
-        leaves.some((leaf) => matches(leaf, op)),
-        'Missing ' + name + '/' + op,
-      );
     return [
       name,
-      { anyOf: leaves.filter((leaf) => ops.some((op) => matches(leaf, op))) },
+      Object.fromEntries(
+        ops.map((op) => {
+          const selected = leaves.filter((leaf) => matches(leaf, op));
+          assert(selected.length, 'Missing ' + name + '/' + op);
+          return [
+            op,
+            selected.length === 1 ? selected[0] : { anyOf: selected },
+          ];
+        }),
+      ),
     ];
   }),
 );
@@ -102,10 +122,16 @@ const schemas = Object.fromEntries(
     return [name, z.toJSONSchema(value, options)];
   }),
 );
-const path = 'workbench-v1.json';
-const bytes = JSON.stringify({ schemas, tools }, null, 2) + '\n';
+const path = 'workbench-v2.json';
+const bytes = JSON.stringify(compactContracts(schemas, tools), null, 2) + '\n';
 const sha256 = hash(bytes);
-const sourceFiles = ['domain', 'base', 'ui-delivery', 'ui-archives'];
+const sourceFiles = [
+  'domain',
+  'base',
+  'ui-delivery',
+  'ui-archives',
+  'ui-blockage-rules',
+];
 const sourceHashes = Object.fromEntries(
   await Promise.all(
     sourceFiles.map(async (name) => {
@@ -132,6 +158,12 @@ const manifestPath = new URL(
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 manifest.contractArtifactId = provenance.artifactId;
 await Promise.all([
+  writeFile(
+    new URL('../src/ui-blockage-rules.ts', import.meta.url),
+    await readFile(
+      resolve(platform, 'packages/contracts/src/ui-blockage-rules.ts'),
+    ),
+  ),
   writeFile(new URL(path, contracts), bytes),
   writeFile(
     new URL('v2-provenance.json', contracts),

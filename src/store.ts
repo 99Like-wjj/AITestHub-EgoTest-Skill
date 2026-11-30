@@ -16,6 +16,7 @@ import {
 import type { ExecutionScope, Identity, ResultItem } from './contracts.js';
 import type { WorkspacePort } from './ports.js';
 import { validateRecordedResultQuality } from './result-quality.js';
+import { blockageError, type UiBlockageSource } from './ui-blockage-rules.js';
 
 const zero = '0'.repeat(64);
 function ledgerJson(value: unknown) {
@@ -60,6 +61,13 @@ const observationSchema = z.strictObject({
   summary: z.string().min(1).max(100000),
   evidenceIds: z.array(localId).max(1000),
   phase: z.enum(['before', 'after', 'reconciliation']),
+  remaining: z
+    .strictObject({
+      kind: z.enum(['condition', 'userDeferred', 'available']),
+      assertionIds: z.array(localId).max(100).optional(),
+      recoveryCondition: z.string().trim().min(1).max(4000).optional(),
+    })
+    .optional(),
   observedAt: time,
 });
 export type Observation = z.infer<typeof observationSchema>;
@@ -510,7 +518,14 @@ export class ExecutionStore {
       observedAt: input.observedAt ?? new Date().toISOString(),
     });
     return this.mutate(async (v, emit) => {
-      this.fixed(v, x.runItemId);
+      const fixed = this.fixed(v, x.runItemId);
+      invariant(
+        (x.remaining?.assertionIds ?? []).every((id) =>
+          fixed.content.assertions?.some((a) => a.id === id),
+        ),
+        'ASSERTION_OUTSIDE_FROZEN_CASE',
+        'Remaining-work notes must reference this frozen item.',
+      );
       for (const e of x.evidenceIds)
         invariant(
           v.evidence.has(e),
@@ -590,7 +605,10 @@ export class ExecutionStore {
       });
     });
   }
-  async recordResult(input: LocalResult) {
+  async recordResult(
+    input: LocalResult,
+    verifyExternal?: (source: UiBlockageSource) => Promise<void>,
+  ) {
     invariant(
       !(input && typeof input === 'object' && 'evidenceGap' in input),
       'LEGACY_EVIDENCE_GAP_UNSUPPORTED',
@@ -603,9 +621,38 @@ export class ExecutionStore {
         unresolvedActionIds: z.array(id),
       })
       .parse(input);
+    if (x.item.blockages?.length) {
+      const view = await this.read();
+      const fixed = this.fixed(view, x.item.runItemId);
+      const problem = blockageError(
+        view.scope.resultPolicy,
+        x.item,
+        (fixed.content.assertions ?? []).map((a) => a.id),
+      );
+      invariant(!problem, 'INVALID_BLOCKAGE', problem ?? '');
+      if (!view.results.has(x.item.runItemId)) {
+        for (const source of x.item.blockages.flatMap(
+          (entry) => entry.sources,
+        )) {
+          if (source.kind === 'sameResult') continue;
+          invariant(
+            verifyExternal,
+            'BLOCKAGE_SOURCE_NOT_VERIFIED',
+            'Read the original source through the trusted v2 client.',
+          );
+          await verifyExternal(source);
+        }
+      }
+    }
     return this.mutate(async (v, emit) => {
       const fixed = this.fixed(v, x.item.runItemId);
       validateResultEvidence(x.item, fixed);
+      const problem = blockageError(
+        v.scope.resultPolicy,
+        x.item,
+        (fixed.content.assertions ?? []).map((a) => a.id),
+      );
+      invariant(!problem, 'INVALID_BLOCKAGE', problem ?? '');
       if (x.item.originalOutcome === 'notExecuted') {
         assertCanDeclareNotExecuted(v, x.item.runItemId);
         invariant(
@@ -631,7 +678,10 @@ export class ExecutionStore {
         'Local result ID already belongs to another item.',
       );
       invariant(
-        x.item.originalOutcome === 'notExecuted' || x.observationIds.length > 0,
+        x.item.originalOutcome === 'notExecuted' ||
+          (x.item.originalOutcome === 'blocked' &&
+            !!x.item.blockages?.length) ||
+          x.observationIds.length > 0,
         'OBSERVATION_REQUIRED',
         'Actual execution needs a real observation record.',
       );
@@ -682,6 +732,23 @@ export class ExecutionStore {
         observedEvidence,
         v.evidence,
       );
+      for (const source of x.item.blockages?.flatMap(
+        (entry) => entry.sources,
+      ) ?? []) {
+        if (source.kind !== 'sameResult') continue;
+        invariant(
+          source.evidenceRefs.every((ref) => {
+            const evidence = v.evidence.get(ref);
+            return (
+              observedEvidence.has(ref) &&
+              evidence?.source === 'original' &&
+              !['missing', 'summary'].includes(evidence.captureCompleteness)
+            );
+          }),
+          'BLOCKAGE_EVIDENCE_REQUIRED',
+          'The failed upstream assertion needs its observed original evidence.',
+        );
+      }
       await emit('result', x);
     });
   }

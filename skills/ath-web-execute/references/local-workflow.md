@@ -19,6 +19,10 @@
 
 ## 本地文件
 
+领取的正式 UI 范围带 `resultPolicy: prerequisite-defect.v1` 时，使用本版阻塞口径。对 `summary` 传 `view: remaining`，可带 `limit` 和上一页 `nextCursor` 作为 `afterRunItemId`。它只读本地账本，列尚无明确结论的目标、已发生及未知动作、证据缺口与原结果。分页中的 `sequence` 改变时，从新水位重读。某项有资源限制或用户暂缓，可在已有 `observe` 记录里加 `remaining: {kind: "condition" | "userDeferred" | "available", assertionIds?, recoveryCondition?}`，用实际 summary 说明什么条件何时被核实。记录是准备或现场事实，不自动替 AI 判断下一步。允许带缺口阶段交付，不因某项缺资源一并跳过其他独立项。
+
+仅有缺陷阻塞的结果附 `item.blockages[]`。每个条目给 `assertionId`（有冻结断言时）、`requiredDependency`、`unreachableAction`、可选 `recoveryCondition` 及非空 `sources`。每个来源列实际的 `evidenceRefs`，来源为同项另一失败断言 `{kind:"sameResult",assertionId}`、同轮已接收失败修订 `{kind:"resultRevision",resultId,revisionId,assertionId?}`，或同轮有据独立发现 `{kind:"finding",problemId}`。已登记证据属于上游，不加到下游的动作或原件清单。外部来源经原 MCP 读取核实；跨批先恢复上游原回执及原件，再交受影响项。没有实际下游动作时如实留空。历史未带标记的运行继续按原口径、原账本与原包恢复。
+
 在批准的私有根内：`claims/<hash>.json`、`runs/<runId>/state.json`、`runs/<runId>/events/<sequence>.json`。证据仅用 `evidence/...` 的相对 key，实文件位于 `runs/<runId>/evidence/...`。按所选工具实际能力保存或原样复制采集内容。读回存放在单独的 `evidence/readback/` 目录，不改变证据登记记录或原件。
 
 每次事件先落不可变hash链，再更新原子head。缺失、篡改、截断或head更新中断后的孤立事件会保留并拒绝后续写；本版不自动修理损坏账本。恢复不足时说明限制，不能清空文件或新ID冒充原轮继续。摘要、全scope和事件哈希用于一致性，不提供密码学真实性或防本机恶意管理员保证。

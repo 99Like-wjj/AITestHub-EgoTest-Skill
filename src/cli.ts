@@ -7,10 +7,7 @@ import { LocalError, invariant } from './errors.js';
 import { readV2, type ResultBatch } from './v2-contracts.js';
 import { exportUiArchive } from './archives.js';
 import { assertBatchBudget } from './v2-planner.js';
-import {
-  stepEvidenceContract,
-  resultQualityContract,
-} from './result-evidence-contract.js';
+import provenance from '../contracts/v2-provenance.json' with { type: 'json' };
 
 export async function toolInfo(skillRoot: string) {
   const manifest = parseJson(
@@ -61,8 +58,7 @@ export async function toolInfo(skillRoot: string) {
   );
   return {
     manifest,
-    stepEvidenceContract,
-    resultQualityContract,
+    contractArtifactId: provenance.artifactId,
     integrity: {
       valid:
         checks.length > 0 &&

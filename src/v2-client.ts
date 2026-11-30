@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 import { ExecutionStore } from './store.js';
 import { EvidenceFileClient } from './client.js';
+import { remainingGoals } from './remaining.js';
+import { verifyBlockageSource } from './blockage-source.js';
 import type { CommandPorts } from './v2-commands.js';
 import type { Identity, ManifestItem, Progress } from './contracts.js';
 import { id, time, progressSchema } from './contracts.js';
@@ -260,7 +262,25 @@ export class V2ExecutionClient {
         'REASON_REQUIRED',
         'An unexecuted declaration needs its real explicit reason.',
       );
-    await this.store.recordResult(input);
+    const verifiedFiles = async () => {
+      const page = await this.statusAll('files');
+      return new Set(
+        page.items.flatMap((file) =>
+          file.status === 'verified' && typeof file.fileId === 'string'
+            ? [file.fileId]
+            : [],
+        ),
+      );
+    };
+    await this.store.recordResult(input, (source) =>
+      verifyBlockageSource(
+        current.scope,
+        input.item,
+        source,
+        (name, args) => this.call(name, args),
+        verifiedFiles,
+      ),
+    );
     const title = input.item.resultSummary?.title.trim();
     const caseTitle = current.scope.items.find(
       (item) => item.runItemId === input.item.runItemId,
@@ -1042,6 +1062,9 @@ export class V2ExecutionClient {
         },
       }));
     }
+  }
+  async remaining(afterRunItemId?: string, limit?: number) {
+    return remainingGoals(await this.view(), afterRunItemId, limit);
   }
   async summary() {
     const view = await this.view(),
