@@ -88,6 +88,7 @@ allowed.add(`contracts/${v2Provenance.derivative.path}`);
 allowed.add('references/v2-delivery.md');
 allowed.add('references/independent-archives.md');
 allowed.add('references/result-quality.md');
+allowed.add('references/experience-result-reporting.md');
 for (const file of (await files(skill)).sort()) {
   const name = relative(skill, file).replaceAll('\\', '/');
   if (!allowed.has(name)) throw new Error(`Unexpected package entry: ${name}`);
