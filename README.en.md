@@ -1,36 +1,44 @@
-# AITestHub Ego UI Test Skill
+# AITestHub Local Web UI Execution Skill
 
-**Run approved web UI tests with local AI and Ego, then return observed actions and evidence to your team's test records.**
+[简体中文](README.md) · [AITestHub](https://github.com/99Like-wjj/AITestHub/blob/main/README.en.md) · [Skill instructions](skills/ath-web-execute/SKILL.md)
 
-`ath-web-execute` · [AITestHub](https://github.com/99Like-wjj/AITestHub) · [简体中文](README.md) · [Skill entry point](skills/ath-web-execute/SKILL.md)
+With `ath-web-execute`, a user's local AI claims an approved UI plan or a fixed direct-retest scope and operates the browser through Ego. The AI chooses a path based on the page in front of it and ties its observations and evidence to the case assertions. Teammates can open the report to see how a failure occurred.
 
-[Quick start](#quick-start) · [Hosts and boundaries](#hosts) · [Source checks and maintenance](#maintenance)
+<a id="quick-start"></a>
 
-## Quick start
+## Run an approved case
 
-1. **Verify local prerequisites: ** Check the local AI host, Ego, official MCP, and trusted host ports. Confirm the project, environment, account, and allowed actions.
-2. **Claim fixed scope: ** Use `ath-web-execute` to claim an approved UI plan revision or a fixed direct-retest scope. The AI chooses how to verify outcomes and records the actions and results it actually observes.
-3. **Deliver evidence and status: ** Use v2 delivery for observations, artifacts, verdicts, and original receipts. Resume an interrupted run under its original identity and start a new retest for a fix.
+Suppose the approved case requires the order list and detail view to agree on payment status. The AI can open an order from the list, check the order ID and state, and record the actions it took. If the same order shows two different states, it records both observations and links the evidence to the assertion.
 
-> Example prompt: Use `ath-web-execute` for the approved sample UI plan in the named test environment only. Return actual results and evidence. If a write outcome is uncertain, check it read-only before doing anything else.
+| Who                        | Responsibility for this run                                                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tester                     | Specify the project, environment, account, permitted actions, and approved UI plan revision. A fixed direct-retest scope can also be the starting point.                        |
+| Local AI and Ego           | Claim the cases and expectations frozen for this run. The AI chooses the route, Ego operates the browser, and the AI records observations, judgments, and gaps in the evidence. |
+| AITestHub and the reviewer | The platform accepts progress, case results, and evidence against the run's scope. A person reviews the verdict, files or links an issue, and arranges a retest.                |
 
-Need cases to review? Start with [Case Design](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill), then review the drafts in AITestHub.
+> Use `ath-web-execute` to run the approved Order status lookup UI plan in the specified demo environment. Compare the list and detail views for each case. Return the actual actions, observations, and evidence to the original run.
+
+![Execution report showing the expected and observed order state, step evidence, and human assessment](docs/readme/en/execution-report.png)
+
+This local build uses synthetic order data and interface labels translated for this guide. It illustrates how a report presents the evidence for a failure. To prepare a scope, design the cases and review them in AITestHub first. [Case Design Skill](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/blob/main/README.en.md)
 
 <a id="hosts"></a>
 
-## Hosts and boundaries
+## Interruptions, retests, and earlier local runs
 
-Execution stays on the user's machine; the repository does not include a server-side UI runner or hidden model. AITestHub shows reports and retests, and delivery does not close defects automatically. Never replay an uncertain side effect or silently migrate an old journal.
+- **An interrupted run.** Resume with the original run ID, frozen scope, and local journal. If a write was sent but the outcome is uncertain, check the original state and receipt using read-only operations.
+- **A retest after a fix.** A new retest has a separate run record. The reviewer can compare it with the first failure and human assessment before updating the issue.
+- **A completed local test.** An independent UI run can be archived with its actual results and evidence. The platform identifies the archive as a separate source. [Independent archives](skills/ath-web-execute/references/independent-archives.md)
 
-Build first, then run `node scripts/tool.mjs tool-info` from `skills/ath-web-execute/` to check integrity. The [standalone CLI](src/cli.ts) checks integrity or validates selected scope, batch, and archive JSON offline. Delivery uses [runV2LocalCommand](src/v2-commands.ts) with host-injected tools, results, file channel, private workspace, and principal. It does not operate Ego or the system under test. Check host loading, authentication, and Ego readiness separately.
+The host needs local AI, Ego, official MCP, and trusted ports for tools, results, file transfer, and the private workspace, plus the current identity. After building, run `node scripts/tool.mjs tool-info` from `skills/ath-web-execute/` to check integrity. The CLI can validate scope, batch, and archive JSON offline. Delivery uses `runV2LocalCommand` with the host-supplied ports. The local AI and Ego operate the browser. [CLI](src/cli.ts) · [v2 commands](src/v2-commands.ts)
 
-[Ego and safety prerequisites](skills/ath-web-execute/references/ego-safety.md) · [v2 execution and delivery](skills/ath-web-execute/references/v2-delivery.md) · [Local commands](skills/ath-web-execute/references/local-workflow.md) · [Recovery contract](skills/ath-web-execute/references/recovery-contract.md) · [Official MCP client documentation](https://github.com/99Like-wjj/AITestHub/blob/main/tooling/local-client/README.md)
+[Ego and host requirements](skills/ath-web-execute/references/ego-safety.md) · [v2 execution and delivery](skills/ath-web-execute/references/v2-delivery.md) · [Local commands](skills/ath-web-execute/references/local-workflow.md) · [Run recovery](skills/ath-web-execute/references/recovery-contract.md) · [Official MCP client](https://github.com/99Like-wjj/AITestHub/blob/main/tooling/local-client/README.md)
 
 <a id="maintenance"></a>
 
-## Source checks and maintenance
+## Building and checking the source
 
-Use the tool versions pinned in [package.json](package.json) and the committed lockfile. These commands maintain the source; they do not install the Skill into a host.
+Use the versions pinned in [package.json](package.json). `pnpm skill:validate` requires `python` on the command path and checks the entry point, references, versions, and generated files. Verify host installation, authentication, and Ego execution in the intended environment.
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
@@ -39,12 +47,6 @@ pnpm build
 pnpm skill:validate
 ```
 
-`pnpm skill:validate` needs Python as `python` on the command path. It checks the entry point, references, version, and generated-file integrity without running Ego.
+The distribution includes generated runtime files, contracts, and integrity records. Use the matching version to inspect an older journal and preserve the original archive bytes. This repository provides the AITestHub-connected execution workflow. The standalone `ai-testing-ego-lite` project supplies a separate Skill.
 
-Runtime bundles, copied contracts, and integrity output are generated and ignored by Git. Distribution packages include them. Source maintenance does not overwrite frozen archives. This is distinct from the standalone `ai-testing-ego-lite` Skill.
-
-Before making changes, read [AGENTS.md](AGENTS.md), the [contribution guide](CONTRIBUTING.md), [development standards](docs/development/README.md), and the [review checklist](docs/development/review-checklist.md). Run `pnpm quality:check` before committing. Source checks do not verify live host integration, permissions, or business acceptance.
-
-Keep real project material, credentials, execution evidence, and private tests out of public source.
-
-[Security](SECURITY.md) · [Source publication scope](SOURCE_PUBLICATION.md) · [MIT](LICENSE)
+Run `pnpm quality:check` before submitting changes. Keep private tests and real evidence outside the repository. [Agent instructions](AGENTS.md) · [Contributing](CONTRIBUTING.md) · [Development standards](docs/development/README.md) · [Review checklist](docs/development/review-checklist.md) · [Security](SECURITY.md) · [Publication scope](SOURCE_PUBLICATION.md) · [MIT license](LICENSE)
