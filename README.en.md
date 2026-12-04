@@ -22,6 +22,8 @@ Suppose the approved case requires the order list and detail view to agree on pa
 
 This local build uses synthetic order data and interface labels translated for this guide. It illustrates how a report presents the evidence for a failure. To prepare a scope, design the cases and review them in AITestHub first. [Case Design Skill](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill/blob/main/README.en.md)
 
+Keep at least one screenshot of the verified outcome for each passing UI case and one screenshot for each distinct failure point. Link each image to the relevant action and assertion. When the scope includes `resultPolicy: prerequisite-defect.v1`, a blocked result cites evidence for the failed prerequisite and identifies the downstream action that could not run. Before ending the run, review the objectives that still need a verdict or evidence. [Evidence selection](skills/ath-web-execute/references/experience-result-reporting.md) · [Remaining objectives](skills/ath-web-execute/references/local-workflow.md)
+
 <a id="hosts"></a>
 
 ## Interruptions, retests, and earlier local runs

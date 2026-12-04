@@ -22,6 +22,8 @@
 
 这是平台用合成订单数据渲染的报告示例。图中展示报告如何组织一次失败的材料。要准备可执行的范围，先设计用例并在平台评审。[用例设计 Skill](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill)
 
+为每条实际通过的 UI 用例保留至少一张本轮核验截图，为每个独立失败节点保留现场截图，并关联到对应的动作和断言。执行范围带 `resultPolicy: prerequisite-defect.v1` 时，阻塞结论需要指向有证据的必经前置缺陷，并写清下游哪个动作无法开展。结束前可回看尚未判定的目标及证据缺口。 [选证规则](skills/ath-web-execute/references/experience-result-reporting.md) · [剩余目标](skills/ath-web-execute/references/local-workflow.md)
+
 <a id="hosts"></a>
 
 ## 中断、复测和已完成的本地测试
