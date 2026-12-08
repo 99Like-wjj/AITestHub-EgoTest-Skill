@@ -26,6 +26,10 @@ await build({
   target: 'node24',
   format: 'esm',
   sourcemap: false,
+  // Omit generated module labels that can contain absolute dependency paths.
+  minifyWhitespace: true,
+  minifyIdentifiers: true,
+  keepNames: true,
   legalComments: 'none',
 });
 await writeFile(

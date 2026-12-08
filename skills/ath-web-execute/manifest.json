@@ -1,6 +1,6 @@
 {
   "id": "ath-web-execute",
-  "version": "0.2.15",
+  "version": "0.2.16",
   "license": "MIT",
   "runtime": {
     "node": "24.19.0",
