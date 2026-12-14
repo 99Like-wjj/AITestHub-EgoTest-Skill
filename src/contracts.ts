@@ -412,6 +412,6 @@ export const identitySchema = z.strictObject({
     );
   }, 'Expected a configured platform origin (HTTPS or local loopback).'),
   localExecutionId: key,
-  executionProvenance: z.enum(['local-ai', 'protocol-synthetic', 'unknown']),
+  executionProvenance: z.enum(['local-ai', 'unknown']),
 });
 export type Identity = z.infer<typeof identitySchema>;

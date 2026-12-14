@@ -1,14 +1,14 @@
 {
-  "artifactId": "sha256:3aa86b5f801154c52716f602337928af6eea74166ab9f5f91b969c87c85c9bfb",
+  "artifactId": "sha256:42e69ba97bc99d0fa5eeeab0db759f7551fdf68686ee25ffe5548d9cccc46c20",
   "protocolVersion": "2026-07-28",
   "sourceHashes": {
-    "packages/contracts/src/domain.ts": "8f2d193cd969d80ff7d05c762f2493a8084ac997c0f487576bcc8eb6e0386487",
-    "packages/contracts/src/base.ts": "6f8d4ded48aa1e42a305a54cc92fbee4352b14d2cc4436596b3355940a537847",
-    "packages/contracts/src/ui-delivery.ts": "f4c5f4973caecf30980ed7bac8f62831fbfc1511f7a51a0126f9b405bde200e4",
-    "packages/contracts/src/ui-archives.ts": "c5ff6836643e6cc77f5ce4d4ed2ba4fa29c5516ffda0fa3ade6f97aac7b119aa",
+    "packages/contracts/src/domain.ts": "51a07edde10f203e77378bc35f0afea08170e452513782e08bab8b8ee76fd771",
+    "packages/contracts/src/base.ts": "60c39d1e217288f2df33a08a2c859aa418de5893603f34699f5dc0c2e4acced9",
+    "packages/contracts/src/ui-delivery.ts": "92acc9d963dd9cccce511b3c4779be490b3c0f181694f5e038da5d93fa08430a",
+    "packages/contracts/src/ui-archives.ts": "644f6d71431fb90d87c1fae653920267ce516e1221a52e6823932a37459cb457",
     "packages/contracts/src/ui-blockage-rules.ts": "137f34ad996e72d40e7889df947a3c01f9c52d2879a22096addd030f15d299af"
   },
-  "catalogSha256": "fa147523895aa60de81e33c49b499da847e2ef8514cef32ba227e25c9e991085",
+  "catalogSha256": "6362ef65ab7881289fec908888d833f886c0bc95dd0d9801bfa35fb1fd944790",
   "operations": {
     "ath_results": [
       "get",
@@ -44,7 +44,7 @@
   },
   "derivative": {
     "path": "workbench-v2.json",
-    "sha256": "3aa86b5f801154c52716f602337928af6eea74166ab9f5f91b969c87c85c9bfb"
+    "sha256": "42e69ba97bc99d0fa5eeeab0db759f7551fdf68686ee25ffe5548d9cccc46c20"
   },
   "structuralOnly": true,
   "serverBusinessAuthority": true

@@ -118,11 +118,7 @@ export class ExecutionClaim {
         .object({
           runId: id,
           scope: z.unknown(),
-          executionProvenance: z.enum([
-            'local-ai',
-            'protocol-synthetic',
-            'unknown',
-          ]),
+          executionProvenance: z.enum(['local-ai', 'unknown']),
         })
         .passthrough()
         .parse(raw),

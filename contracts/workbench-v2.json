@@ -690,7 +690,7 @@
       "additionalProperties": false
     },
     "ui-archives.uiArchiveInputSchema": {
-      "$ref": "#/$defs/ui-archives_uiArchiveInputSchema_d27f80279760"
+      "$ref": "#/$defs/ui-archives_uiArchiveInputSchema_26291beba200"
     },
     "ui-archives.uiArchivePreviewSchema": {
       "type": "object",
@@ -1357,7 +1357,7 @@
           "$ref": "#/$defs/state_9576a6144025"
         },
         "fact": {
-          "$ref": "#/$defs/fact_f13a65c3bc15"
+          "$ref": "#/$defs/fact_803fcdebe217"
         },
         "localExecutionStartedRemotely": {
           "type": "boolean",
@@ -1496,7 +1496,6 @@
           "type": "string",
           "enum": [
             "local-ai",
-            "protocol-synthetic",
             "unknown"
           ]
         },
@@ -1543,13 +1542,13 @@
           "maximum": 9007199254740991
         },
         "lastFact": {
-          "$ref": "#/$defs/lastFact_42473d37135a"
+          "$ref": "#/$defs/lastFact_502a0ebd7fc5"
         },
         "lastEndFact": {
-          "$ref": "#/$defs/lastFact_42473d37135a"
+          "$ref": "#/$defs/lastFact_502a0ebd7fc5"
         },
         "lastResumeFact": {
-          "$ref": "#/$defs/lastFact_42473d37135a"
+          "$ref": "#/$defs/lastFact_502a0ebd7fc5"
         },
         "latestSeal": {
           "anyOf": [
@@ -1909,7 +1908,7 @@
                   "maxItems": 200,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/fact_f13a65c3bc15"
+                    "$ref": "#/$defs/fact_803fcdebe217"
                   }
                 },
                 "hasMore": {
@@ -2197,7 +2196,6 @@
                 "type": "string",
                 "enum": [
                   "local-ai",
-                  "protocol-synthetic",
                   "unknown"
                 ]
               }
@@ -2452,7 +2450,7 @@
             "$ref": "#/$defs/runId_118b3f027283"
           },
           "input": {
-            "$ref": "#/$defs/ui-archives_uiArchiveInputSchema_d27f80279760"
+            "$ref": "#/$defs/ui-archives_uiArchiveInputSchema_26291beba200"
           }
         },
         "required": [
@@ -2481,7 +2479,7 @@
                 "maxLength": 128
               },
               "input": {
-                "$ref": "#/$defs/ui-archives_uiArchiveInputSchema_d27f80279760"
+                "$ref": "#/$defs/ui-archives_uiArchiveInputSchema_26291beba200"
               },
               "previewDigest": {
                 "type": "string",
@@ -3349,7 +3347,7 @@
         }
       ]
     },
-    "ui-archives_uiArchiveInputSchema_d27f80279760": {
+    "ui-archives_uiArchiveInputSchema_26291beba200": {
       "type": "object",
       "properties": {
         "schemaVersion": {
@@ -3391,7 +3389,6 @@
           "type": "string",
           "enum": [
             "local-ai",
-            "protocol-synthetic",
             "unknown"
           ]
         },
@@ -3734,7 +3731,7 @@
         }
       ]
     },
-    "fact_f13a65c3bc15": {
+    "fact_803fcdebe217": {
       "type": "object",
       "properties": {
         "id": {
@@ -3806,7 +3803,6 @@
           "type": "string",
           "enum": [
             "local-ai",
-            "protocol-synthetic",
             "unknown",
             "legacy-v1"
           ]
@@ -3896,10 +3892,10 @@
       ],
       "additionalProperties": false
     },
-    "lastFact_42473d37135a": {
+    "lastFact_502a0ebd7fc5": {
       "anyOf": [
         {
-          "$ref": "#/$defs/fact_f13a65c3bc15"
+          "$ref": "#/$defs/fact_803fcdebe217"
         },
         {
           "type": "null"
