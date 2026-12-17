@@ -10,7 +10,7 @@ import type {
   ClientFailure,
 } from './ports.js';
 import { invariant, LocalError, safeErrorCode } from './errors.js';
-import { validateToolInput } from './platform-schema.js';
+import { validateToolInput, platformSchema } from './platform-schema.js';
 
 export const claimRequestSchema = z.strictObject({
   projectId: id,
@@ -40,6 +40,44 @@ const claimState = z.strictObject({
     .optional(),
 });
 type ClaimState = z.infer<typeof claimState>;
+
+export async function resolveClaim(
+  tool: ToolPort,
+  result: ResultPort,
+  project: string,
+  source: string,
+): Promise<ClaimRequest> {
+  invariant(
+    /^PRJ-\d{8}-\d{4,}$/.test(project) &&
+      /^(?:PLAN-\d{8}-\d{4,}-R\d{3,}|RT-\d{8}-\d{4,}-G\d{2,})$/.test(source),
+    'INVALID_CLAIM_REFERENCE',
+    'Use the project and the exact approved plan revision or fixed retest group.',
+  );
+  const args = { references: [project, source] };
+  validateToolInput('ath_business_numbers', args);
+  const response = result.read(
+    await tool.callTool('ath_business_numbers', args),
+  );
+  result.assertSafe(response);
+  platformSchema('business-numbers.businessNumberResultSchema').parse(response);
+  const { numbers } = z
+    .object({ numbers: z.array(z.object({ reference: z.string(), id })) })
+    .parse(response);
+  const target = (ref: string) => {
+    const matches = numbers.filter((n) => n.reference === ref);
+    invariant(
+      matches.length === 1 && matches[0],
+      'CLAIM_REFERENCE_UNAVAILABLE',
+      'Check your access and the original scoped business number.',
+    );
+    return matches[0].id;
+  };
+  return claimRequestSchema.parse({
+    projectId: target(project),
+    sourceType: source.startsWith('PLAN-') ? 'plan' : 'retestPreparation',
+    sourceRevisionId: target(source),
+  });
+}
 
 /** Claim recovery creates no browser and never changes the source revision. */
 export class ExecutionClaim {

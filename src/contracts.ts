@@ -3,6 +3,7 @@ import type { UI_BLOCKAGE_POLICY, UiBlockage } from './ui-blockage-rules.js';
 import { digest, assertNoSecrets } from './canonical.js';
 import { invariant } from './errors.js';
 import { platformSchema } from './platform-schema.js';
+import { verifyActionLinks, type ActionEvidence } from './step-ownership.js';
 
 // Local primitives describe bookkeeping. Platform validation comes from the
 // immutable exported JSON Schema, not a second hand-maintained runtime schema.
@@ -119,6 +120,7 @@ export interface ResultItem {
   assertionResults?: AssertionResult[] | undefined;
   evidenceGaps?: EvidenceGap[] | undefined;
   actualActions?: string[] | undefined;
+  actionEvidence?: ActionEvidence | undefined;
   reason?: string | undefined;
   basis?: unknown[] | undefined;
   startedAt?: string | undefined;
@@ -226,6 +228,7 @@ export function normalizeResultEvidence(item: ResultItem): ResultItem {
   };
 }
 export function validateResultEvidence(item: ResultItem, fixed?: ScopeItem) {
+  verifyActionLinks(item);
   const steps = item.stepObservations ?? [];
   const gaps = item.evidenceGaps ?? [];
   const observations = item.observations ?? [];

@@ -2,6 +2,10 @@
 
 [English](README.en.md) · [AITestHub 平台](https://github.com/99Like-wjj/AITestHub) · [Skill 使用入口](skills/ath-web-execute/SKILL.md)
 
+**[下载 ath-web-execute 0.2.18 正式版](https://github.com/99Like-wjj/AITestHub-EgoTest-Skill/releases/download/v0.2.18/ath-web-execute-0.2.18.zip)** · [校验文件](https://github.com/99Like-wjj/AITestHub-EgoTest-Skill/releases/tag/v0.2.18)
+
+将 ZIP 解压到宿主的 Skill 目录，保留完整的 `ath-web-execute` 文件夹，重新打开会话。每个实际步骤保留一张完整视口图，AI 场景保留完整对话。接口摘录按需选传。
+
 `ath-web-execute` 让用户的本地 AI 领取已批准的 UI 测试计划或固定的直接复测范围，用 Ego 操作浏览器。AI 在现场选择验证路径，把看到的结果和证据关联到具体断言。团队成员可以从平台报告回看一次失败是怎样发生的。
 
 <a id="quick-start"></a>
@@ -18,11 +22,13 @@
 
 > 用 `ath-web-execute` 在指定演示环境执行已批准的“订单状态查询”UI 计划。逐项核对订单列表和详情的状态，把实际操作、观察和证据回传到原运行。
 
-![执行报告逐项显示订单状态不一致的预期、实际观察、步骤证据和人工复核结果](docs/readme/execution-report.png)
+下图由 Ego 在 AITestHub 0.1.19 实际页面截取，使用公开演示数据。
 
-这是平台用合成订单数据渲染的报告示例。图中展示报告如何组织一次失败的材料。要准备可执行的范围，先设计用例并在平台评审。[用例设计 Skill](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill)
+![报告复核中的用例预期、实际观察和本轮步骤](docs/readme/execution-report.png)
 
-为每条实际通过的 UI 用例保留至少一张本轮核验截图，为每个独立失败节点保留现场截图，并关联到对应的动作和断言。执行范围带 `resultPolicy: prerequisite-defect.v1` 时，阻塞结论需要指向有证据的必经前置缺陷，并写清下游哪个动作无法开展。结束前可回看尚未判定的目标及证据缺口。 [选证规则](skills/ath-web-execute/references/experience-result-reporting.md) · [剩余目标](skills/ath-web-execute/references/local-workflow.md)
+图中展示报告如何组织一次失败的材料。要准备可执行的范围，先设计用例并在平台评审。[用例设计 Skill](https://github.com/99Like-wjj/AITestHub-CaseDesign-Skill)
+
+每个实际 UI 步骤保存一张独立的完整视口截图，涉及 AI 时保留完整对话。可选传对判断有帮助的接口摘录和文件。[逐步取证](skills/ath-web-execute/references/step-capture.md)说明如何按动作查找图片、对话和缺口。执行范围带 `resultPolicy: prerequisite-defect.v1` 时，阻塞结论需要指向有证据的必经前置缺陷，并写清下游哪个动作无法开展。结束前可回看尚未判定的目标及证据缺口。 [选证规则](skills/ath-web-execute/references/experience-result-reporting.md) · [剩余目标](skills/ath-web-execute/references/local-workflow.md)
 
 <a id="hosts"></a>
 

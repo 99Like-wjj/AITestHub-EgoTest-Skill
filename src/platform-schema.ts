@@ -28,6 +28,13 @@ export function platformSchema(name: string) {
   );
 }
 export function validateToolInput(name: string, input: unknown): void {
+  if (name === 'ath_business_numbers') {
+    compiled(
+      'tool/ath_business_numbers/$query',
+      operations[name]?.$query,
+    ).parse(input);
+    return;
+  }
   invariant(
     input !== null &&
       typeof input === 'object' &&

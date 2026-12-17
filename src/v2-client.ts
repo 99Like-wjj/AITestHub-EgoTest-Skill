@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 import { ExecutionStore } from './store.js';
 import { EvidenceFileClient } from './client.js';
+import { StepEvidence } from './step-evidence.js';
 import { remainingGoals } from './remaining.js';
 import { verifyBlockageSource } from './blockage-source.js';
 import type { CommandPorts } from './v2-commands.js';
@@ -43,6 +44,7 @@ const factReceipt = z
   .passthrough();
 export class V2ExecutionClient {
   readonly delivery: V2DeliveryStore;
+  readonly steps: StepEvidence;
   private readonly files: EvidenceFileClient;
   constructor(
     readonly store: ExecutionStore,
@@ -58,6 +60,7 @@ export class V2ExecutionClient {
       ...ports,
       privateRoot: resolve(ports.privateRoot, 'v2'),
     });
+    this.steps = new StepEvidence(store, this.files, ports.ego);
   }
   static async freeze(ports: CommandPorts, identity: Identity, raw: unknown) {
     ports.result.assertSafe(identity);
@@ -102,6 +105,16 @@ export class V2ExecutionClient {
   async indexEvidence(input: Omit<LocalEvidence, 'sha256' | 'bytes'>) {
     await this.view();
     this.ports.result.assertSafe(input);
+    invariant(
+      !(
+        input.type === 'screenshot' && input.captureCompleteness === 'viewport'
+      ) &&
+        !(
+          input.type === 'conversation' && input.captureCompleteness === 'full'
+        ),
+      'LIVE_CAPTURE_REQUIRED',
+      'Capture primary images and complete transcripts from the authorized page.',
+    );
     return this.files.indexEvidence(input);
   }
   async uploadEvidence(localEvidenceId: string, reason?: string) {
@@ -272,7 +285,8 @@ export class V2ExecutionClient {
         ),
       );
     };
-    await this.store.recordResult(input, (source) =>
+    const withCaptures = await this.steps.bind(input);
+    await this.store.recordResult(withCaptures, (source) =>
       verifyBlockageSource(
         current.scope,
         input.item,
@@ -374,6 +388,7 @@ export class V2ExecutionClient {
         );
       return result.item;
     });
+    await this.steps.verify(view, items);
     const manifest = new Map<string, ManifestItem>();
     for (const ref of new Set(items.flatMap((x) => x.evidenceRefs))) {
       const e = view.evidence.get(ref);
@@ -531,6 +546,18 @@ export class V2ExecutionClient {
     });
     return { outboxId, fileId: e.fileId };
   }
+  private async checkBatchFiles(record: V2Outbox) {
+    if (record.kind !== 'batch') return;
+    const batch = record.args.input as ResultBatch;
+    const view = await this.view(),
+      refs = new Set(batch.evidenceManifest.map((e) => e.localEvidenceId));
+    const originals = [...view.results.values()]
+      .map((x) => x.item)
+      .filter(
+        (x) => x.actionEvidence && x.evidenceRefs.some((e) => refs.has(e)),
+      );
+    await this.steps.verify(view, originals);
+  }
   async preflight(outboxId: string) {
     const record = await this.delivery.get(outboxId);
     invariant(
@@ -538,6 +565,7 @@ export class V2ExecutionClient {
       'OUTBOX_STATE',
       'Only data batches have read-only preflight.',
     );
+    await this.checkBatchFiles(record);
     const args = { ...record.args, op: 'prepare-ui-batch' };
     if (Buffer.byteLength(canonical(args), 'utf8') > wireLimit)
       return {
@@ -974,6 +1002,7 @@ export class V2ExecutionClient {
       'FILE_TRANSPORT_REQUIRED',
       'Use the verified original JSON file channel for this batch; no oversized MCP write was dispatched.',
     );
+    await this.checkBatchFiles(record);
     validateV2Tool(record.tool, args);
     const marked = await this.delivery.dispatching(outboxId),
       actual = marked.transportArgs ?? marked.args;
@@ -1078,6 +1107,7 @@ export class V2ExecutionClient {
       totalItems: view.scope.items.length,
       recordedLocalResults: view.results.size,
       unresolvedActions: unresolved,
+      openSteps: [...view.steps.values()].filter((step) => !step.closedAt),
       localEvidence: [...view.evidence.values()].map((x) => ({
         localEvidenceId: x.localEvidenceId,
         upload: x.upload,

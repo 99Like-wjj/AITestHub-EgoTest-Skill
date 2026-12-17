@@ -1,4 +1,6 @@
 export * from './ports.js';
+export { createEgoEvidenceSession } from './ego-evidence.js';
+export { readVisibleConversation } from './conversation.js';
 export * from './archives.js';
 export * from './errors.js';
 export * from './canonical.js';

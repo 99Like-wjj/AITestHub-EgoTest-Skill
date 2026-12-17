@@ -1,15 +1,19 @@
 {
-  "artifactId": "sha256:42e69ba97bc99d0fa5eeeab0db759f7551fdf68686ee25ffe5548d9cccc46c20",
+  "artifactId": "sha256:6ece3e019371364d177c97cf4856ae4bf5ce53bb00f03738f98925a3cb6101c9",
   "protocolVersion": "2026-07-28",
   "sourceHashes": {
-    "packages/contracts/src/domain.ts": "51a07edde10f203e77378bc35f0afea08170e452513782e08bab8b8ee76fd771",
+    "packages/contracts/src/domain.ts": "276ff78b2808e06947ec3323c38b3c231478908ae824015b12231e80e271b5f2",
+    "packages/contracts/src/business-numbers.ts": "b65b3c772e82edb4fd22e67d1ebc6e8ecfbe612bb925f864ec769d909f34d607",
     "packages/contracts/src/base.ts": "60c39d1e217288f2df33a08a2c859aa418de5893603f34699f5dc0c2e4acced9",
     "packages/contracts/src/ui-delivery.ts": "92acc9d963dd9cccce511b3c4779be490b3c0f181694f5e038da5d93fa08430a",
-    "packages/contracts/src/ui-archives.ts": "644f6d71431fb90d87c1fae653920267ce516e1221a52e6823932a37459cb457",
+    "packages/contracts/src/ui-archives.ts": "81b0eb66855b36483c5ddf7c696751026a86749dafdac9e02852efdb77f8f798",
     "packages/contracts/src/ui-blockage-rules.ts": "137f34ad996e72d40e7889df947a3c01f9c52d2879a22096addd030f15d299af"
   },
-  "catalogSha256": "6362ef65ab7881289fec908888d833f886c0bc95dd0d9801bfa35fb1fd944790",
+  "catalogSha256": "443da6c44bb1b32ff321a9574c8d70077edcfd604785dc90b4b5d8e7b6602b3e",
   "operations": {
+    "ath_business_numbers": [
+      "$query"
+    ],
     "ath_results": [
       "get",
       "prepare-ui-batch",
@@ -44,7 +48,7 @@
   },
   "derivative": {
     "path": "workbench-v2.json",
-    "sha256": "42e69ba97bc99d0fa5eeeab0db759f7551fdf68686ee25ffe5548d9cccc46c20"
+    "sha256": "6ece3e019371364d177c97cf4856ae4bf5ce53bb00f03738f98925a3cb6101c9"
   },
   "structuralOnly": true,
   "serverBusinessAuthority": true

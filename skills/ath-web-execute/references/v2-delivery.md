@@ -4,7 +4,7 @@
 
 先使用可信host调用 `runV2LocalCommand`，注入已认证principal、官方MCP端口、私有Workspace/FileChannel及privateRoot。request不能指定网络、Key或根目录。按运行时清单中的契约摘要核对平台可用能力；0.1.0旧journal用原冻结包恢复，不复制、清空、改标识迁移到v2。
 
-`claim-prepare`先落原身份和请求，`claim-dispatch`领取固定scope；丢ACK用`claim-recover`只查原operation/key。`freeze`仅固定已取得scope，不表示执行或业务通过。v2本地路径为私有根下`v2/runs/<runId>`，检测到同身份旧路径就停止。按需`read-case`，当前AI决定现场路径并通过Ego真实观察；每次`begin-action`先记意图，`action-status`保留实际attempted事实，`observe`/`index-evidence`/`record-result`保存原判断。不得用notExecuted隐藏未知或已观察动作。
+业务交接用 `resolve-claim` 按项目号、计划修订号或复测组编号只读解析。`claim-prepare`先落原身份和请求，`claim-dispatch`领取固定scope；丢ACK用`claim-recover`只查原operation/key。`freeze`仅固定已取得scope，不表示执行或业务通过。v2本地路径为私有根下`v2/runs/<runId>`，检测到同身份旧路径就停止。按需`read-case`，当前AI决定现场路径并通过Ego真实观察；每次`begin-action`先记意图，`action-status`保留实际attempted事实，`observe`/`index-evidence`/`record-result`保存原判断。不得用notExecuted隐藏未知或已观察动作。
 
 unknown/dispatched claim不能因`replayReason`、当前404或同key幂等而再写；原receipt找到前保持只读。只有可信端口已记录的knownFailed/notDispatched，才可显式原因重试同一claim身份，不根据模型自述或旧rejected标签补造证明。
 
@@ -12,7 +12,7 @@ unknown/dispatched claim不能因`replayReason`、当前404或同key幂等而再
 
 `record-result.input.item` 可带 `stepObservations`，每项包含冻结步骤从 1 开始的 `ordinal`、可复现的实际观察 `actual`、可选 `outcome` 和 `evidenceRefs`。步骤证据使用同一结果已登记的 `localEvidenceId`，也列入结果自己的 `evidenceRefs`。同一阶段有多条观察时，原始事实保存在 `observe` 记录，结果内按冻结步骤汇总为一项。上传前核对证据公开范围，按实际观察填写，不补造位置、时间或判断。
 
-业务断言与现场实际动作按 [结果与证据标准](result-quality.md) 写入 `observations`、`assertionResults` 和 `actualActions`。新增结构随内联批次、原批 JSON 和 descriptor 核心一同交付。发送前核对平台和可信宿主客户端支持当前字段。
+业务断言与现场实际动作按 [结果与证据标准](result-quality.md) 写入 `observations`、`assertionResults` 和 `actualActions`。按[逐步取证](step-capture.md)登记主图和完整对话，工具自动写入版本化 `actionEvidence`。新增结构随内联批次、原批 JSON 和 descriptor 核心一同交付。发送前核对平台和可信宿主客户端支持当前字段。
 
 缺证在 `item.evidenceGaps` 写明名称 `label`、`state` 和 `reason`，可用 `ordinal` 定位冻结步骤，以 `assertionIds` 关联需要证明的断言。`notCaptured` 表示没有采集，`pendingUpload` 表示真实文件已保留但还未交付，`uploadFailed` 表示已确认传输失败。上传结果未知时先查原回执。整项缺口可省略步骤序号。需要核验字节时以相同 `localEvidenceId` 运行 `verify-evidence`，核对保留原件及平台同一已登记文件的实际下载字节。
 

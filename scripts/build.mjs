@@ -35,7 +35,7 @@ await build({
 await writeFile(
   resolve(runtime, 'index.d.mts'),
   (await readFile(resolve(root, 'src/ports.ts'), 'utf8')) +
-    '\nexport interface CommandPorts { tool:ToolPort; result:ResultPort; workspace:WorkspacePort; files:FileChannelPort; privateRoot:string; principal:{actorId:string;platformOrigin:string}; }\n/** v2 default trusted-host entry. Old journals must use their preserved original package. */\nexport declare function runV2LocalCommand(ports:CommandPorts,request:unknown):Promise<unknown>;\nexport declare function runUiArchiveCommand(ports:CommandPorts,request:unknown):Promise<unknown>;\nexport declare function exportUiArchive(input:unknown):string;\n',
+    '\nexport interface CommandPorts { tool:ToolPort; result:ResultPort; workspace:WorkspacePort; files:FileChannelPort; privateRoot:string; principal:{actorId:string;platformOrigin:string}; ego?:EgoEvidencePort; }\nexport declare function runV2LocalCommand(ports:CommandPorts,request:unknown):Promise<unknown>;\nexport declare function runUiArchiveCommand(ports:CommandPorts,request:unknown):Promise<unknown>;\nexport declare function exportUiArchive(input:unknown):string;\nexport declare function createEgoEvidenceSession(page:EgoPage,options:EgoEvidenceOptions):EgoEvidencePort;\nexport declare function readVisibleConversation(page:EgoPage,input:VisibleConversation):Promise<ConversationSnapshot>;\nexport declare function runEgoStep<T>(ports:CommandPorts,step:{runId:string;runItemId:string;actionOrdinal:number;kind:"ui"|"conversation"},perform:(stepId:string)=>Promise<T>):Promise<{result:T;capture:unknown}>;\n',
 );
 await mkdir(resolve(skill, 'contracts'), { recursive: true });
 const v2Provenance = JSON.parse(
@@ -93,6 +93,7 @@ allowed.add('references/v2-delivery.md');
 allowed.add('references/independent-archives.md');
 allowed.add('references/result-quality.md');
 allowed.add('references/experience-result-reporting.md');
+allowed.add('references/step-capture.md');
 for (const file of (await files(skill)).sort()) {
   const name = relative(skill, file).replaceAll('\\', '/');
   if (!allowed.has(name)) throw new Error(`Unexpected package entry: ${name}`);

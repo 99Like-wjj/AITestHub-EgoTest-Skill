@@ -23,10 +23,11 @@ const sdk = await readFile(
 );
 const catalog = JSON.parse(sdk);
 assert.equal(catalog.schemaVersion, 'ath.local-sdk-contract.v1');
-const [domain, delivery, archives] = await Promise.all([
+const [domain, delivery, archives, business] = await Promise.all([
   fromPlatform('domain'),
   fromPlatform('ui-delivery'),
   fromPlatform('ui-archives'),
+  fromPlatform('business-numbers'),
 ]);
 const options = {
   target: 'draft-2020-12',
@@ -34,6 +35,8 @@ const options = {
   unrepresentable: 'throw',
 };
 const components = {
+  'business-numbers.businessNumberResultSchema':
+    business.businessNumberResultSchema,
   'domain.executionScopeSchema': domain.executionScopeSchema.safeExtend({
     kind: z.literal('UI'),
     items: z
@@ -69,6 +72,7 @@ function branches(schema) {
   return union ? union.flatMap(branches) : [schema];
 }
 const operations = {
+  ath_business_numbers: ['$query'],
   ath_results: [
     'get',
     'prepare-ui-batch',
@@ -97,6 +101,13 @@ const tools = Object.fromEntries(
       input && !input.$defs,
       'Official tool leaves must be inline: ' + name,
     );
+    if (name === 'ath_business_numbers') {
+      assert(
+        input.properties?.references && !input.properties.op,
+        'Expected the scoped business number endpoint.',
+      );
+      return [name, { $query: input }];
+    }
     const leaves = branches(input);
     const matches = (leaf, op) =>
       leaf.properties?.op?.const === op ||
@@ -127,6 +138,7 @@ const bytes = JSON.stringify(compactContracts(schemas, tools), null, 2) + '\n';
 const sha256 = hash(bytes);
 const sourceFiles = [
   'domain',
+  'business-numbers',
   'base',
   'ui-delivery',
   'ui-archives',

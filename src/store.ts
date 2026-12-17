@@ -16,6 +16,12 @@ import {
 import type { ExecutionScope, Identity, ResultItem } from './contracts.js';
 import type { WorkspacePort } from './ports.js';
 import { validateRecordedResultQuality } from './result-quality.js';
+import {
+  stepSchema,
+  itemSteps,
+  validateLocalSteps,
+  type UiStep,
+} from './step-ownership.js';
 import { blockageError, type UiBlockageSource } from './ui-blockage-rules.js';
 
 const zero = '0'.repeat(64);
@@ -100,6 +106,7 @@ export interface View {
   sequence: number;
   observations: Map<string, Observation>;
   actions: Map<string, ActionState>;
+  steps: Map<string, UiStep>;
   evidence: Map<string, EvidenceState>;
   results: Map<string, LocalResult>;
 }
@@ -117,7 +124,8 @@ export function assertCanDeclareNotExecuted(
   );
   const recorded = view.results.get(runItemId);
   invariant(
-    !attempted &&
+    !itemSteps(view, runItemId).length &&
+      !attempted &&
       !observed &&
       (!recorded || recorded.item.originalOutcome === 'notExecuted'),
     'NOT_EXECUTED_CONFLICT',
@@ -290,6 +298,11 @@ export class ExecutionStore {
         });
         break;
       }
+      case 'ui-step': {
+        const step = stepSchema.parse(data);
+        view.steps.set(step.actionId, step);
+        break;
+      }
       case 'evidence': {
         const x = localEvidenceSchema.parse(data);
         safeRelativeEvidence(x.relativePath);
@@ -356,25 +369,42 @@ export class ExecutionStore {
       sequence: 0,
       observations: new Map(),
       actions: new Map(),
+      steps: new Map(),
       evidence: new Map(),
       results: new Map(),
     };
     let previous = zero;
     try {
-      for (let sequence = 1; sequence <= state.head.sequence; sequence++) {
-        const text = await this.workspace.readText(this.eventKey(sequence));
-        invariant(text !== null, 'CORRUPT_LEDGER', 'Journal event is missing.');
-        const e = eventSchema.parse(parseJson(text)) as Event,
-          { hash, ...without } = e;
-        invariant(
-          e.sequence === sequence &&
-            e.previousHash === previous &&
-            digest(without) === hash,
-          'CORRUPT_LEDGER',
-          'Journal hash chain is damaged.',
+      // The mutation lock covers all reads. Bound concurrent private file checks
+      // and verify each hash link in journal order before applying an event.
+      const windowSize = 8;
+      for (let start = 1; start <= state.head.sequence; start += windowSize) {
+        const pending = Array.from(
+          { length: Math.min(windowSize, state.head.sequence - start + 1) },
+          (_, i) => this.workspace.readText(this.eventKey(start + i)),
         );
-        this.apply(view, e);
-        previous = hash;
+        const records = await Promise.allSettled(pending);
+        for (const [index, record] of records.entries()) {
+          if (record.status === 'rejected') throw record.reason;
+          const sequence = start + index,
+            text = record.value;
+          invariant(
+            text !== null,
+            'CORRUPT_LEDGER',
+            'Journal event is missing.',
+          );
+          const e = eventSchema.parse(parseJson(text)) as Event,
+            { hash, ...without } = e;
+          invariant(
+            e.sequence === sequence &&
+              e.previousHash === previous &&
+              digest(without) === hash,
+            'CORRUPT_LEDGER',
+            'Journal hash chain is damaged.',
+          );
+          this.apply(view, e);
+          previous = hash;
+        }
       }
       invariant(
         previous === state.head.hash,
@@ -450,6 +480,66 @@ export class ExecutionStore {
     );
     invariant(item, 'OUTSIDE_SCOPE', 'The item is not in this frozen scope.');
     return item;
+  }
+  async openStep(
+    runItemId: string,
+    actionOrdinal: number,
+    kind: UiStep['kind'],
+  ) {
+    const step = stepSchema.parse({
+      runItemId,
+      actionOrdinal,
+      kind,
+      actionId: randomUUID(),
+      openedAt: new Date().toISOString(),
+      segments: [],
+      gaps: [],
+    });
+    return this.mutate(async (v, emit) => {
+      this.fixed(v, runItemId);
+      invariant(
+        !v.results.has(runItemId) &&
+          itemSteps(v, runItemId).length + 1 === actionOrdinal &&
+          ![...v.steps.values()].some((s) => !s.closedAt),
+        'STEP_ORDER_CONFLICT',
+        'Read the current step and recover it before opening the next action.',
+      );
+      await emit('ui-step', step);
+      return step;
+    });
+  }
+  async updateStep(
+    previous: UiStep,
+    change: Pick<UiStep, 'segments' | 'viewport' | 'gaps' | 'closedAt'>,
+  ) {
+    return this.mutate(async (v, emit) => {
+      const prior = v.steps.get(previous.actionId);
+      invariant(
+        prior &&
+          !prior.closedAt &&
+          !v.results.has(prior.runItemId) &&
+          digest(previous) === digest(prior),
+        'STEP_CHANGED',
+        'Re-read the original step before continuing.',
+      );
+      const updated = stepSchema.parse({ ...prior, ...change });
+      if (updated.closedAt) {
+        invariant(
+          updated.viewport || updated.gaps.some((g) => g.kind === 'viewport'),
+          'STEP_CAPTURE_REQUIRED',
+          'A full viewport or a factual capture gap is required.',
+        );
+        invariant(
+          updated.kind !== 'conversation' ||
+            updated.segments.length ||
+            updated.gaps.some((g) => g.kind === 'conversation'),
+          'CONVERSATION_REQUIRED',
+          'Capture the visible conversation or document the gap.',
+        );
+      }
+      await emit('ui-step', updated);
+      return updated;
+    });
   }
   async beginAction(input: Omit<Action, 'actionId'>): Promise<string> {
     const x = actionSchema.parse({ ...input, actionId: randomUUID() });
@@ -726,6 +816,7 @@ export class ExecutionStore {
           'UNKNOWN_EFFECT_OMITTED',
           'Unresolved actions require unknown side-effect certainty.',
         );
+      validateLocalSteps(x.item, v);
       validateRecordedResultQuality(
         x.item,
         fixed,

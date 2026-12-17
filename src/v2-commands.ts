@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { id, localId, identitySchema } from './contracts.js';
-import { ExecutionClaim, claimRequestSchema } from './claim.js';
+import { ExecutionClaim, claimRequestSchema, resolveClaim } from './claim.js';
 import type { RuntimePorts } from './client.js';
-import type { WorkspacePort } from './ports.js';
+import type { WorkspacePort, EgoEvidencePort } from './ports.js';
 import { assertNoSecrets } from './canonical.js';
 import { invariant, LocalError, safeErrorCode } from './errors.js';
 import { ExecutionStore } from './store.js';
@@ -11,10 +11,53 @@ import { V2ExecutionClient } from './v2-client.js';
 
 export type CommandPorts = RuntimePorts & {
   workspace: WorkspacePort;
+  ego?: EgoEvidencePort;
   principal: { actorId: string; platformOrigin: string };
 };
 const claimInput = { identity: identitySchema, request: claimRequestSchema };
 const command = z.discriminatedUnion('command', [
+  z.strictObject({
+    command: z.literal('resolve-claim'),
+    project: z.string(),
+    source: z.string(),
+  }),
+  z.strictObject({
+    command: z.literal('step-open'),
+    runId: id,
+    runItemId: id,
+    kind: z.enum(['ui', 'conversation']),
+    actionOrdinal: z.number().int().min(1).max(1000),
+  }),
+  z.strictObject({
+    command: z.literal('capture-dialog'),
+    runId: id,
+    stepId: id,
+  }),
+  z.strictObject({
+    command: z.literal('step-close'),
+    runId: id,
+    stepId: id,
+    viewportGap: z.string().trim().min(1).max(2000).optional(),
+    conversationGap: z.string().trim().min(1).max(2000).optional(),
+    useSavedDialog: z.boolean().optional(),
+  }),
+  z.strictObject({
+    command: z.literal('collect-evidence'),
+    runId: id,
+    runItemId: id,
+  }),
+  z.strictObject({ command: z.literal('network-start'), runId: id }),
+  z.strictObject({
+    command: z.literal('network-candidates'),
+    runId: id,
+    limit: z.number().int().min(1).max(128).default(10),
+  }),
+  z.strictObject({
+    command: z.literal('network-select'),
+    runId: id,
+    requestKey: id,
+  }),
+  z.strictObject({ command: z.literal('network-stop'), runId: id }),
   z.strictObject({ command: z.literal('claim-prepare'), ...claimInput }),
   z.strictObject({ command: z.literal('claim-recover'), ...claimInput }),
   z.strictObject({
@@ -165,7 +208,7 @@ const command = z.discriminatedUnion('command', [
   }),
 ]);
 
-/** New default host entry. It cannot select credentials/transport/root or run Ego/SUT itself. */
+/** The host owns the live Ego page. No JSON operation can navigate, dispatch business requests or pick credentials. */
 export async function runV2LocalCommand(
   ports: CommandPorts,
   raw: unknown,
@@ -192,6 +235,13 @@ export async function runV2LocalCommand(
       .pick({ actorId: true, platformOrigin: true })
       .parse(ports.principal);
     const workspace = new V2Workspace(ports.workspace);
+    if (request.command === 'resolve-claim')
+      return await resolveClaim(
+        ports.tool,
+        ports.result,
+        request.project,
+        request.source,
+      );
     if ('identity' in request) {
       invariant(
         request.identity.actorId === principal.actorId &&
@@ -251,6 +301,56 @@ export async function runV2LocalCommand(
     );
     let value: unknown;
     switch (request.command) {
+      case 'step-open': {
+        invariant(
+          !(await client.delivery.locallyStopped()),
+          'EXECUTION_ENDED',
+          'Do not begin a new step after stopping.',
+        );
+        const step = await store.openStep(
+          request.runItemId,
+          request.actionOrdinal,
+          request.kind,
+        );
+        value = { stepId: step.actionId };
+        break;
+      }
+      case 'step-close':
+        value = await client.steps.close(request.stepId, request);
+        break;
+      case 'capture-dialog':
+        value = await client.steps.dialog(request.stepId);
+        break;
+      case 'collect-evidence': {
+        const actions = await client.steps.collect(request.runItemId);
+        value = {
+          actions: actions.map((a) => ({
+            actionOrdinal: a.actionOrdinal,
+            evidenceRefs: a.evidenceRefs,
+            gaps: a.gaps ?? [],
+          })),
+        };
+        break;
+      }
+      case 'network-start':
+        invariant(
+          !(await client.delivery.locallyStopped()),
+          'EXECUTION_ENDED',
+          'No new observation after stopping.',
+        );
+        await client.steps.ego().start();
+        value = { active: true };
+        break;
+      case 'network-stop':
+        await client.steps.ego().stop();
+        value = { active: false };
+        break;
+      case 'network-candidates':
+        value = await client.steps.ego().candidates(request.limit);
+        break;
+      case 'network-select':
+        value = await client.steps.selectNetwork(request.requestKey);
+        break;
       case 'summary':
         value = request.view
           ? await client.remaining(request.afterRunItemId, request.limit)
@@ -264,6 +364,9 @@ export async function runV2LocalCommand(
         value = {
           item,
           result: view.results.get(request.runItemId) ?? null,
+          steps: [...view.steps.values()].filter(
+            (s) => s.runItemId === request.runItemId,
+          ),
           observations: [...view.observations.values()].filter(
             (entry) => entry.runItemId === request.runItemId,
           ),
@@ -381,4 +484,47 @@ export async function runV2LocalCommand(
       'Local v2 command failed or is unconfirmed. Original records were retained; do not replay SUT actions.',
     );
   }
+}
+
+/** Wrap one authorized business action. Never retries perform, including on capture failure. */
+export async function runEgoStep<T>(
+  ports: CommandPorts,
+  step: {
+    runId: string;
+    runItemId: string;
+    actionOrdinal: number;
+    kind: 'ui' | 'conversation';
+  },
+  perform: (stepId: string) => Promise<T>,
+) {
+  invariant(
+    ports.ego && ports.ego.runId === step.runId,
+    'EGO_SESSION_REQUIRED',
+    'Bind the current authorized Ego page first.',
+  );
+  await ports.ego.check();
+  const { stepId } = z
+    .object({ stepId: id })
+    .parse(await runV2LocalCommand(ports, { ...step, command: 'step-open' }));
+  const close = () =>
+    runV2LocalCommand(ports, {
+      command: 'step-close',
+      runId: step.runId,
+      stepId,
+    });
+  let result: T;
+  try {
+    result = await perform(stepId);
+  } catch (actionError) {
+    try {
+      await close();
+    } catch (captureError) {
+      throw new AggregateError(
+        [actionError, captureError],
+        'Action and capture are unconfirmed. Read the original journal, do not replay.',
+      );
+    }
+    throw actionError;
+  }
+  return { result, capture: await close() };
 }

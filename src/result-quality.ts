@@ -16,7 +16,9 @@ export function validateRecordedResultQuality(
         item.evidenceRefs.some((id) => {
           const record = evidence.get(id);
           return record && record.captureCompleteness !== 'missing';
-        }) || item.evidenceGaps?.length,
+        }) ||
+          item.evidenceGaps?.length ||
+          item.actionEvidence?.actions.some((a) => a.gaps?.length),
         'EVIDENCE_OR_GAP_REQUIRED',
         'A conclusive result needs actual evidence or an explicit gap for a case without formal assertions.',
       );
